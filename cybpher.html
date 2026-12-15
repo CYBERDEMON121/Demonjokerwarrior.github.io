@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CYBPHER – Encrypt / Decrypt | cyberdemon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <style>
+    :root{
+      --cyan:#00fff7; --cyan-dim:rgba(0,255,247,.12);
+      --red:#ff2255; --green:#00ff41; --bg:#050810;
+      --glass:rgba(5,14,22,.86); --border:rgba(0,255,247,.35);
+      --amber:#ffb300;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      background:var(--bg); color:#d8f5f5;
+      font-family:'Share Tech Mono',monospace;
+      min-height:100vh; overflow-x:hidden;
+    }
+    .grid-bg{
+      position:fixed;inset:0;z-index:-2;
+      background-image:
+        linear-gradient(rgba(0,255,247,.04) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(0,255,247,.04) 1px,transparent 1px);
+      background-size:60px 60px;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background:repeating-linear-gradient(0deg,transparent 0,transparent 2px,rgba(0,255,247,.018) 2px,rgba(0,255,247,.018) 4px);
+    }
+    a{color:var(--cyan);text-decoration:none}
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+    header{
+      display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+      flex-wrap:wrap;margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid var(--border);
+    }
+    .brand .tag{color:var(--green);font-size:.78rem;letter-spacing:.25em;margin-bottom:6px}
+    .brand h1{
+      font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(1.8rem,4vw,3rem);
+      color:var(--cyan);text-shadow:0 0 18px rgba(0,255,247,.55);letter-spacing:.08em;
+    }
+    .brand h1 span{color:var(--red);text-shadow:0 0 18px rgba(255,34,85,.55)}
+    .brand p{margin-top:8px;color:#9fd6d6;max-width:720px;line-height:1.7;font-size:.9rem}
+    .home-link{
+      display:inline-flex;align-items:center;gap:8px;padding:10px 16px;
+      border:1px solid var(--border);background:rgba(0,255,247,.06);
+      color:var(--cyan);font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:.12em;
+      border-radius:4px;transition:.2s;white-space:nowrap;
+    }
+    .home-link:hover{background:rgba(0,255,247,.16);box-shadow:0 0 16px rgba(0,255,247,.25)}
+    .panel{
+      background:var(--glass);border:1px solid var(--border);border-radius:10px;
+      padding:22px;box-shadow:0 0 30px rgba(0,255,247,.06), inset 0 0 40px rgba(0,0,0,.35);
+      backdrop-filter:blur(6px);
+    }
+    .panel + .panel{margin-top:18px}
+    .panel-title{
+      font-family:'Orbitron',sans-serif;font-size:.82rem;letter-spacing:.2em;color:var(--cyan);
+      margin-bottom:16px;display:flex;align-items:center;gap:10px;
+    }
+    .panel-title .dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);display:inline-block}
+    label{display:block;font-size:.74rem;letter-spacing:.14em;color:#8ecfcf;margin-bottom:6px;text-transform:uppercase}
+    input[type="text"],input[type="password"],textarea,select{
+      width:100%;background:#0a121a;color:#e8ffff;border:1px solid #1f4a52;
+      border-radius:6px;padding:12px 13px;font-family:'Share Tech Mono',monospace;font-size:.92rem;
+      outline:none;transition:.2s;
+    }
+    input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,255,247,.08)}
+    textarea{min-height:140px;resize:vertical;line-height:1.6}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media (max-width:800px){.row{grid-template-columns:1fr}}
+    .field{margin-bottom:14px}
+    .hint{font-size:.72rem;color:#74a8a8;margin-top:6px;line-height:1.6}
+    .modes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+    .mode-btn{
+      flex:1 1 140px;padding:14px 12px;border:1px solid #244a52;background:#091318;color:#9fd6d6;
+      font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:.12em;cursor:pointer;border-radius:6px;
+      transition:.2s;text-align:center;
+    }
+    .mode-btn i{display:block;font-size:1.2rem;margin-bottom:8px;color:#6fbcbc}
+    .mode-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,247,.09);box-shadow:0 0 18px rgba(0,255,247,.12)}
+    .mode-btn.active i{color:var(--cyan)}
+    .mode-btn:hover{border-color:#3a8a94}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .btn{
+      padding:12px 20px;border:1px solid var(--cyan);background:rgba(0,255,247,.08);color:var(--cyan);
+      font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:.14em;cursor:pointer;border-radius:5px;
+      transition:.2s;display:inline-flex;align-items:center;gap:8px;
+    }
+    .btn:hover{background:rgba(0,255,247,.18);box-shadow:0 0 16px rgba(0,255,247,.2);transform:translateY(-1px)}
+    .btn.red{border-color:var(--red);color:#ff6a8a;background:rgba(255,34,85,.08)}
+    .btn.red:hover{background:rgba(255,34,85,.16);box-shadow:0 0 16px rgba(255,34,85,.2)}
+    .btn.green{border-color:var(--green);color:var(--green);background:rgba(0,255,65,.06)}
+    .btn.green:hover{background:rgba(0,255,65,.14);box-shadow:0 0 16px rgba(0,255,65,.18)}
+    .btn.ghost{border-color:#355;color:#9bb;background:transparent}
+    .btn.ghost:hover{border-color:#6aa;color:#dff;background:rgba(255,255,255,.03);box-shadow:none}
+    .status{
+      margin-top:14px;padding:12px 14px;border-radius:6px;font-size:.82rem;line-height:1.7;
+      border:1px solid #234; background:#081116; color:#9cc; min-height:46px; white-space:pre-wrap; word-break:break-word;
+    }
+    .status.ok{border-color:rgba(0,255,65,.35);color:#9ff0b5;background:rgba(0,255,65,.05)}
+    .status.err{border-color:rgba(255,34,85,.4);color:#ff9bb0;background:rgba(255,34,85,.06)}
+    .status.warn{border-color:rgba(255,179,0,.35);color:#ffd98a;background:rgba(255,179,0,.05)}
+    .output-wrap{position:relative}
+    .output-wrap textarea{min-height:160px;padding-right:14px}
+    .small-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .small-btn{
+      padding:8px 12px;font-size:.66rem;font-family:'Orbitron',sans-serif;letter-spacing:.1em;
+      border:1px solid #2f5a60;background:#0b171b;color:#9ed;cursor:pointer;border-radius:4px;
+    }
+    .small-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+    .photo-area{
+      border:1px dashed #2f6a70;border-radius:8px;padding:18px;background:#081216;text-align:center;
+    }
+    .photo-area input[type=file]{display:block;margin:10px auto 0;color:#9cc;max-width:100%}
+    .preview{
+      margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;justify-content:center;
+    }
+    .preview-box{flex:1 1 260px;max-width:420px;text-align:left}
+    .preview-box .cap{font-size:.68rem;color:#7fb;letter-spacing:.14em;margin-bottom:8px;text-transform:uppercase}
+    .preview-box img, .preview-box canvas{
+      width:100%;height:auto;display:block;border:1px solid #234;border-radius:6px;background:#050a0d;
+      image-rendering:auto;
+    }
+    .meta{font-size:.72rem;color:#86b8b8;margin-top:10px;line-height:1.7}
+    .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,247,.35),transparent);margin:18px 0}
+    .note{
+      font-size:.74rem;color:#8fbebe;line-height:1.8;padding:12px 14px;border-left:3px solid var(--amber);
+      background:rgba(255,179,0,.05);border-radius:0 6px 6px 0;
+    }
+    .hidden{display:none !important}
+    footer{margin-top:28px;text-align:center;color:#5f8f8f;font-size:.74rem;line-height:1.8}
+    .pill{
+      display:inline-block;padding:3px 8px;border:1px solid #2a555a;border-radius:999px;color:#8fe;
+      font-size:.68rem;margin-left:6px;vertical-align:middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="tag">// CYBERDEMON SECURITY TOOL</div>
+        <h1>CYB<span>PHER</span></h1>
+        <p>Encrypt and decrypt messages locally in your browser. Supports plain text, emoji-encoded ciphertext, and photo steganography. Every operation requires a passcode.</p>
+      </div>
+      <a class="home-link" href="index.html"><i class="fas fa-chevron-left"></i> BACK TO HOME</a>
+    </header>
+
+    <div class="panel">
+      <div class="panel-title"><span class="dot"></span> MODE</div>
+      <div class="modes">
+        <button class="mode-btn active" data-mode="text" onclick="setMode('text')"><i class="fas fa-font"></i>TEXT</button>
+        <button class="mode-btn" data-mode="emoji" onclick="setMode('emoji')"><i class="fas fa-smile"></i>EMOJI</button>
+        <button class="mode-btn" data-mode="photo" onclick="setMode('photo')"><i class="fas fa-image"></i>PHOTO</button>
+      </div>
+
+      <div class="field">
+        <label for="passcode">Passcode (required)</label>
+        <input id="passcode" type="password" autocomplete="off" placeholder="Enter passcode for encrypt / decrypt" />
+        <div class="hint">The same passcode must be used to decrypt. It is never sent anywhere — all crypto runs locally in your browser (AES-256-GCM + PBKDF2-SHA256).</div>
+      </div>
+    </div>
+    <div class="panel" id="panel-text">
+      <div class="panel-title"><span class="dot"></span> TEXT CIPHER <span class="pill">AES-256-GCM</span></div>
+      <div class="row">
+        <div>
+          <div class="field">
+            <label for="plainText">Plain text / message</label>
+            <textarea id="plainText" placeholder="Type or paste the message to encrypt..."></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="encryptText()"><i class="fas fa-lock"></i> ENCRYPT TEXT</button>
+            <button class="btn ghost" onclick="clearText()"><i class="fas fa-eraser"></i> CLEAR</button>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label for="cipherText">Encrypted output (paste here to decrypt)</label>
+            <textarea id="cipherText" placeholder="Encrypted text will appear here. You can also paste encrypted text to decrypt."></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn red" onclick="decryptText()"><i class="fas fa-unlock"></i> DECRYPT TEXT</button>
+            <button class="btn green" onclick="copyValue('cipherText')"><i class="fas fa-copy"></i> COPY</button>
+          </div>
+        </div>
+      </div>
+      <div id="textStatus" class="status">Ready.</div>
+    </div>
+
+    <div class="panel hidden" id="panel-emoji">
+      <div class="panel-title"><span class="dot"></span> EMOJI CIPHER <span class="pill">AES-256-GCM + EMOJI ENCODING</span></div>
+      <div class="note">Your message is encrypted with your passcode first, then the encrypted bytes are mapped to emojis. To decrypt, paste the emoji string and use the same passcode.</div>
+      <div class="divider"></div>
+      <div class="row">
+        <div>
+          <div class="field">
+            <label for="emojiPlain">Plain text / message</label>
+            <textarea id="emojiPlain" placeholder="Type the message to encrypt into emojis..."></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="encryptEmoji()"><i class="fas fa-lock"></i> ENCRYPT TO EMOJIS</button>
+            <button class="btn ghost" onclick="clearEmoji()"><i class="fas fa-eraser"></i> CLEAR</button>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label for="emojiCipher">Emoji-encrypted output (paste here to decrypt)</label>
+            <textarea id="emojiCipher" placeholder="Emoji cipher will appear here..."></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn red" onclick="decryptEmoji()"><i class="fas fa-unlock"></i> DECRYPT EMOJIS</button>
+            <button class="btn green" onclick="copyValue('emojiCipher')"><i class="fas fa-copy"></i> COPY</button>
+          </div>
+        </div>
+      </div>
+      <div id="emojiStatus" class="status">Ready.</div>
+    </div>
+
+    <div class="panel hidden" id="panel-photo">
+      <div class="panel-title"><span class="dot"></span> PHOTO CIPHER <span class="pill">AES-256-GCM + LSB STEGANOGRAPHY</span></div>
+      <div class="note">Encrypts your secret message with your passcode, then hides it inside the image pixels (lossless PNG). To decrypt, upload the encoded PNG and enter the same passcode. Use PNG; JPEG recompression will destroy the hidden data.</div>
+      <div class="divider"></div>
+      <div class="row">
+        <div>
+          <div class="field">
+            <label for="photoMessage">Secret message to hide in photo</label>
+            <textarea id="photoMessage" placeholder="Type the secret message to hide inside the image..."></textarea>
+          </div>
+          <div class="field">
+            <label for="coverImage">Cover image (PNG/JPG/WebP)</label>
+            <div class="photo-area">
+              <div style="color:#8fd; font-size:.82rem;"><i class="fas fa-cloud-upload-alt"></i> Choose a cover image</div>
+              <input id="coverImage" type="file" accept="image/*" onchange="loadCover(event)" />
+              <div class="hint">Larger images can hold more data. The output is always downloaded as PNG.</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="encryptPhoto()"><i class="fas fa-lock"></i> ENCRYPT & HIDE</button>
+            <button class="btn green" onclick="downloadEncoded()" id="downloadBtn" disabled><i class="fas fa-download"></i> DOWNLOAD PNG</button>
+            <button class="btn ghost" onclick="clearPhoto()"><i class="fas fa-eraser"></i> CLEAR</button>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label for="encodedImage">Encoded image to decrypt (upload PNG)</label>
+            <div class="photo-area">
+              <div style="color:#ffb0bf; font-size:.82rem;"><i class="fas fa-file-image"></i> Choose an encoded PNG</div>
+              <input id="encodedImage" type="file" accept="image/png,image/*" onchange="loadEncoded(event)" />
+              <div class="hint">Upload the PNG produced by this tool (or any PNG containing a CYBPHER payload).</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn red" onclick="decryptPhoto()"><i class="fas fa-unlock"></i> DECRYPT FROM PHOTO</button>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label for="photoOutput">Decrypted message</label>
+            <textarea id="photoOutput" readonly placeholder="Decrypted hidden message will appear here..."></textarea>
+          </div>
+          <div class="small-actions">
+            <button class="small-btn" onclick="copyValue('photoOutput')">COPY MESSAGE</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview">
+        <div class="preview-box">
+          <div class="cap">Cover / Encoded preview</div>
+          <canvas id="coverCanvas"></canvas>
+          <div class="meta" id="coverMeta">No image loaded.</div>
+        </div>
+        <div class="preview-box">
+          <div class="cap">Decode source preview</div>
+          <canvas id="decodeCanvas"></canvas>
+          <div class="meta" id="decodeMeta">No encoded image loaded.</div>
+        </div>
+      </div>
+      <div id="photoStatus" class="status">Ready.</div>
+    </div>
+
+    <footer>
+      CYBPHER runs 100% locally in your browser. No data is uploaded. <br/>
+      Crypto: PBKDF2-SHA256 (250,000 iterations) + AES-256-GCM. Photo hiding: LSB steganography in PNG pixels.
+    </footer>
+  </div>
+<script>
+/* ---------- UI ---------- */
+function setMode(mode){
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  ['text','emoji','photo'].forEach(m=>{
+    document.getElementById('panel-'+m).classList.toggle('hidden', m!==mode);
+  });
+}
+function setStatus(id, msg, type){
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'status ' + (type||'');
+}
+function getPasscode(){
+  const p = document.getElementById('passcode').value;
+  if(!p) throw new Error('Passcode is required. Enter a passcode first.');
+  return p;
+}
+async function copyValue(id){
+  const el = document.getElementById(id);
+  const val = el.value || '';
+  if(!val){ return; }
+  try{
+    await navigator.clipboard.writeText(val);
+    const s = id==='cipherText' ? 'textStatus' : id==='emojiCipher' ? 'emojiStatus' : 'photoStatus';
+    setStatus(s, 'Copied to clipboard.', 'ok');
+  }catch(e){
+    el.select(); document.execCommand('copy');
+  }
+}
+function clearText(){ document.getElementById('plainText').value=''; document.getElementById('cipherText').value=''; setStatus('textStatus','Cleared.'); }
+function clearEmoji(){ document.getElementById('emojiPlain').value=''; document.getElementById('emojiCipher').value=''; setStatus('emojiStatus','Cleared.'); }
+function clearPhoto(){
+  document.getElementById('photoMessage').value=''; document.getElementById('photoOutput').value='';
+  document.getElementById('coverImage').value=''; document.getElementById('encodedImage').value='';
+  ['coverCanvas','decodeCanvas'].forEach(id=>{const c=document.getElementById(id); c.width=0; c.height=0; c.getContext('2d').clearRect(0,0,0,0);});
+  document.getElementById('coverMeta').textContent='No image loaded.';
+  document.getElementById('decodeMeta').textContent='No encoded image loaded.';
+  document.getElementById('downloadBtn').disabled = true;
+  window._encodedBlobUrl = null;
+  setStatus('photoStatus','Cleared.');
+}
+
+/* ---------- Encoding helpers ---------- */
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+function b64encode(bytes){
+  let bin = ''; const chunk = 0x8000;
+  for(let i=0;i<bytes.length;i+=chunk){ bin += String.fromCharCode.apply(null, bytes.subarray(i,i+chunk)); }
+  return btoa(bin);
+}
+function b64decode(str){
+  const bin = atob(str.trim());
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function concatBytes(...arrays){
+  const total = arrays.reduce((s,a)=>s+a.length,0);
+  const out = new Uint8Array(total);
+  let o=0; for(const a of arrays){ out.set(a,o); o+=a.length; }
+  return out;
+}
+function randBytes(n){ const b=new Uint8Array(n); crypto.getRandomValues(b); return b; }
+
+/* ---------- Crypto (PBKDF2-SHA256 + AES-256-GCM) ---------- */
+const PBKDF2_ITERS = 250000;
+const SALT_LEN = 16;
+const IV_LEN = 12;
+const MAGIC = enc.encode('CYB1'); // 4 bytes
+
+async function deriveKey(passcode, salt){
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(passcode), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:PBKDF2_ITERS, hash:'SHA-256'},
+    keyMaterial,
+    {name:'AES-GCM', length:256},
+    false,
+    ['encrypt','decrypt']
+  );
+}
+
+async function encryptBytes(plainBytes, passcode){
+  const salt = randBytes(SALT_LEN);
+  const iv = randBytes(IV_LEN);
+  const key = await deriveKey(passcode, salt);
+  const cipherBuf = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, plainBytes);
+  const cipherBytes = new Uint8Array(cipherBuf);
+  // Format: MAGIC(4) | SALT(16) | IV(12) | CIPHERTEXT+TAG
+  return concatBytes(MAGIC, salt, iv, cipherBytes);
+}
+
+async function decryptBytes(payload, passcode){
+  if(payload.length < MAGIC.length + SALT_LEN + IV_LEN + 16){
+    throw new Error('Payload is too short or corrupted.');
+  }
+  const magic = payload.slice(0,4);
+  if(dec.decode(magic) !== 'CYB1') throw new Error('Invalid payload (bad header). Wrong data or not a CYBPHER payload.');
+  const salt = payload.slice(4, 4+SALT_LEN);
+  const iv = payload.slice(4+SALT_LEN, 4+SALT_LEN+IV_LEN);
+  const data = payload.slice(4+SALT_LEN+IV_LEN);
+  const key = await deriveKey(passcode, salt);
+  try{
+    const plainBuf = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, data);
+    return new Uint8Array(plainBuf);
+  }catch(e){
+    throw new Error('Decryption failed. Wrong passcode or corrupted data.');
+  }
+}
+</script>
+<script>
+/* ---------- TEXT MODE ---------- */
+async function encryptText(){
+  try{
+    const pass = getPasscode();
+    const plain = document.getElementById('plainText').value;
+    if(!plain) throw new Error('Enter a message to encrypt.');
+    setStatus('textStatus','Encrypting...','warn');
+    const payload = await encryptBytes(enc.encode(plain), pass);
+    document.getElementById('cipherText').value = b64encode(payload);
+    setStatus('textStatus','Encrypted successfully. Share the cipher text and keep the passcode secret.', 'ok');
+  }catch(e){ setStatus('textStatus','Error: '+e.message,'err'); }
+}
+async function decryptText(){
+  try{
+    const pass = getPasscode();
+    const cipher = document.getElementById('cipherText').value.trim();
+    if(!cipher) throw new Error('Paste encrypted text to decrypt.');
+    setStatus('textStatus','Decrypting...','warn');
+    const plain = await decryptBytes(b64decode(cipher), pass);
+    document.getElementById('plainText').value = dec.decode(plain);
+    setStatus('textStatus','Decrypted successfully.', 'ok');
+  }catch(e){ setStatus('textStatus','Error: '+e.message,'err'); }
+}
+
+/* ---------- EMOJI MODE ---------- */
+// 256 emojis: each represents a byte value 0-255. Chosen to be visually distinct and common.
+const EMOJI_TABLE = [
+  "😀","😃","😄","😁","😆","😅","🤣","😂","🙂","🙃","😉","😊","😇","🥰","😍","🤩",
+  "😘","😗","😚","😙","🥲","😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","🤐",
+  "🤨","😐","😑","😶","😏","😒","🙄","😬","🤥","😌","😔","😪","🤤","😴","😷","🤒",
+  "🤕","🤢","🤮","🤧","🥵","🥶","🥴","😵","🤯","🤠","🥳","🥸","😎","🤓","🧐","😕",
+  "😟","🙁","☹️","😮","😯","😲","😳","🥺","😦","😧","😨","😰","😥","😢","😭","😱",
+  "😖","😣","😞","😓","😩","😫","🥱","😤","😡","😠","🤬","😈","👿","💀","☠️","💩",
+  "🤡","👹","👺","👻","👽","👾","🤖","😺","😸","😹","😻","😼","😽","🙀","😿","😾",
+  "🙈","🙉","🙊","💋","💌","💘","💝","💖","💗","💓","💞","💕","💟","❣️","💔","❤️",
+  "🧡","💛","💚","💙","💜","🤎","🖤","🤍","💯","💢","💥","💫","💦","💨","🕳️","💣",
+  "💬","👁️","🗨️","🗯️","💭","💤","👋","🤚","🖐️","✋","🖖","👌","🤌","🤏","✌️","🤞",
+  "🤟","🤘","🤙","👈","👉","👆","🖕","👇","☝️","👍","👎","✊","👊","🤛","🤜","👏",
+  "🙌","👐","🤲","🤝","🙏","✍️","💅","🤳","💪","🦾","🦿","🦵","🦶","👂","🦻","👃",
+  "🧠","🫀","🫁","🦷","🦴","👀","👅","👄","🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼",
+  "🐨","🐯","🦁","🐮","🐷","🐸","🐵","🐔","🐧","🐦","🐤","🦆","🦅","🦉","🦇","🐺",
+  "🐗","🐴","🦄","🐝","🪱","🐛","🦋","🐌","🐞","🐜","🪰","🪲","🪳","🦟","🦗","🕷️",
+  "🦂","🐢","🐍","🦎","🦖","🦕","🐙","🦑","🦐","🦞","🦀","🐡","🐠","🐟","🐬","🐳"
+];
+// Build reverse map (handle variation selectors by normalizing)
+const EMOJI_TO_BYTE = new Map();
+EMOJI_TABLE.forEach((e,i)=> EMOJI_TO_BYTE.set(e, i));
+
+function bytesToEmoji(bytes){
+  let out = '';
+  for(const b of bytes) out += EMOJI_TABLE[b];
+  return out;
+}
+function emojiToBytes(str){
+  // Use Intl.Segmenter if available to correctly split grapheme clusters
+  const segments = (typeof Intl !== 'undefined' && Intl.Segmenter)
+    ? Array.from(new Intl.Segmenter('en', {granularity:'grapheme'}).segment(str), s=>s.segment)
+    : Array.from(str);
+  const out = [];
+  for(const g of segments){
+    if(/\s/.test(g)) continue;
+    if(EMOJI_TO_BYTE.has(g)){
+      out.push(EMOJI_TO_BYTE.get(g));
+    } else {
+      // try stripping variation selector FE0F
+      const stripped = g.replace(/\uFE0F/g,'');
+      if(EMOJI_TO_BYTE.has(stripped)) { out.push(EMOJI_TO_BYTE.get(stripped)); continue; }
+      // try adding FE0F for emoji that might be stored with it
+      const added = g + '\uFE0F';
+      if(EMOJI_TO_BYTE.has(added)) { out.push(EMOJI_TO_BYTE.get(added)); continue; }
+      // try to find by codepoint match
+      let found = false;
+      for(const [k,v] of EMOJI_TO_BYTE.entries()){
+        if(k.replace(/\uFE0F/g,'') === stripped){ out.push(v); found=true; break; }
+      }
+      if(!found) throw new Error('Unrecognized emoji in cipher: "'+g+'" (codepoints: '+[...g].map(c=>c.codePointAt(0).toString(16)).join(' ')+')');
+    }
+  }
+  return new Uint8Array(out);
+}
+
+async function encryptEmoji(){
+  try{
+    const pass = getPasscode();
+    const plain = document.getElementById('emojiPlain').value;
+    if(!plain) throw new Error('Enter a message to encrypt.');
+    setStatus('emojiStatus','Encrypting...','warn');
+    const payload = await encryptBytes(enc.encode(plain), pass);
+    document.getElementById('emojiCipher').value = bytesToEmoji(payload);
+    setStatus('emojiStatus','Encrypted to emojis successfully. ('+payload.length+' bytes encoded)', 'ok');
+  }catch(e){ setStatus('emojiStatus','Error: '+e.message,'err'); }
+}
+async function decryptEmoji(){
+  try{
+    const pass = getPasscode();
+    const cipher = document.getElementById('emojiCipher').value.trim();
+    if(!cipher) throw new Error('Paste emoji cipher to decrypt.');
+    setStatus('emojiStatus','Decrypting...','warn');
+    const payload = emojiToBytes(cipher);
+    const plain = await decryptBytes(payload, pass);
+    document.getElementById('emojiPlain').value = dec.decode(plain);
+    setStatus('emojiStatus','Decrypted successfully.', 'ok');
+  }catch(e){ setStatus('emojiStatus','Error: '+e.message,'err'); }
+}
+</script>
+<script>
+/* ---------- PHOTO MODE (LSB steganography) ---------- */
+const coverCanvas = document.getElementById('coverCanvas');
+const decodeCanvas = document.getElementById('decodeCanvas');
+const coverCtx = coverCanvas.getContext('2d', {willReadFrequently:true});
+const decodeCtx = decodeCanvas.getContext('2d', {willReadFrequently:true});
+let coverLoaded = false;
+let decodeLoaded = false;
+
+function loadImageToCanvas(file, canvas, ctx, metaEl, onDone){
+  if(!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    canvas.width = img.width;
+    canvas.height = img.height;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0);
+    const cap = (canvas.width * canvas.height * 3 / 8); // bytes capacity (3 channels, 1 bit each)
+    metaEl.textContent = `Size: ${img.width}x${img.height} | Approx. capacity: ${Math.floor(cap).toLocaleString()} bytes`;
+    URL.revokeObjectURL(url);
+    onDone(true);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); metaEl.textContent='Failed to load image.'; onDone(false); };
+  img.src = url;
+}
+function loadCover(ev){
+  loadImageToCanvas(ev.target.files[0], coverCanvas, coverCtx, document.getElementById('coverMeta'), ok=>{coverLoaded=ok;});
+}
+function loadEncoded(ev){
+  loadImageToCanvas(ev.target.files[0], decodeCanvas, decodeCtx, document.getElementById('decodeMeta'), ok=>{decodeLoaded=ok;});
+}
+
+// Payload format inside pixels: "CYBP"(4) + length(uint32 BE, 4 bytes) + payload bytes
+const PHOTO_MAGIC = [0x43,0x59,0x42,0x50]; // "CYBP"
+
+function bytesToBits(bytes){
+  const bits = [];
+  for(const b of bytes){
+    for(let i=7;i>=0;i--) bits.push((b>>i)&1);
+  }
+  return bits;
+}
+function bitsToBytes(bits){
+  const len = Math.floor(bits.length/8);
+  const out = new Uint8Array(len);
+  for(let i=0;i<len;i++){
+    let v=0;
+    for(let j=0;j<8;j++) v = (v<<1) | (bits[i*8+j]&1);
+    out[i]=v;
+  }
+  return out;
+}
+function u32ToBytes(n){
+  return new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]);
+}
+function bytesToU32(bytes){
+  return ((bytes[0]<<24)>>>0) + (bytes[1]<<16) + (bytes[2]<<8) + bytes[3];
+}
+
+function embedBytesInImageData(imgData, payloadBytes){
+  const header = concatBytes(new Uint8Array(PHOTO_MAGIC), u32ToBytes(payloadBytes.length));
+  const total = concatBytes(header, payloadBytes);
+  const bits = bytesToBits(total);
+  const data = imgData.data; // RGBA
+  const capacity = Math.floor(data.length/4) * 3; // 3 channels per pixel
+  if(bits.length > capacity){
+    throw new Error(`Message too large for this image. Need ${Math.ceil(bits.length/8)} bytes capacity, image has ~${Math.floor(capacity/8)} bytes.`);
+  }
+  let bitIdx = 0;
+  for(let i=0; i<data.length && bitIdx < bits.length; i++){
+    if((i % 4) === 3) continue; // skip alpha
+    data[i] = (data[i] & 0xFE) | bits[bitIdx++];
+  }
+  return imgData;
+}
+
+function extractBytesFromImageData(imgData){
+  const data = imgData.data;
+  const bits = [];
+  // read header first (8 bytes = 64 bits)
+  const headerBitsNeeded = 64;
+  for(let i=0; i<data.length && bits.length < headerBitsNeeded; i++){
+    if((i % 4) === 3) continue;
+    bits.push(data[i] & 1);
+  }
+  const header = bitsToBytes(bits);
+  for(let i=0;i<4;i++){
+    if(header[i] !== PHOTO_MAGIC[i]) throw new Error('No CYBPHER payload found in this image (bad magic). Make sure you uploaded the encoded PNG.');
+  }
+  const len = bytesToU32(header.slice(4,8));
+  if(len < 0 || len > 50*1024*1024) throw new Error('Invalid embedded payload length.');
+  const totalBitsNeeded = (8 + len) * 8;
+  // read remaining
+  const allBits = [];
+  for(let i=0; i<data.length && allBits.length < totalBitsNeeded; i++){
+    if((i % 4) === 3) continue;
+    allBits.push(data[i] & 1);
+  }
+  if(allBits.length < totalBitsNeeded) throw new Error('Image data ended unexpectedly; payload is corrupted.');
+  const allBytes = bitsToBytes(allBits);
+  return allBytes.slice(8, 8+len);
+}
+
+async function encryptPhoto(){
+  try{
+    const pass = getPasscode();
+    const msg = document.getElementById('photoMessage').value;
+    if(!msg) throw new Error('Enter a secret message to hide.');
+    if(!coverLoaded) throw new Error('Load a cover image first.');
+    setStatus('photoStatus','Encrypting and embedding...','warn');
+
+    const encrypted = await encryptBytes(enc.encode(msg), pass);
+    const imgData = coverCtx.getImageData(0,0,coverCanvas.width, coverCanvas.height);
+    embedBytesInImageData(imgData, encrypted);
+    coverCtx.putImageData(imgData, 0, 0);
+
+    // prepare download
+    coverCanvas.toBlob(blob => {
+      if(window._encodedBlobUrl) URL.revokeObjectURL(window._encodedBlobUrl);
+      window._encodedBlobUrl = URL.createObjectURL(blob);
+      document.getElementById('downloadBtn').disabled = false;
+      setStatus('photoStatus', `Success. Message encrypted and hidden in image (${encrypted.length} bytes encrypted payload). Download the PNG and share it; the receiver needs the same passcode.`, 'ok');
+    }, 'image/png');
+  }catch(e){ setStatus('photoStatus','Error: '+e.message,'err'); }
+}
+
+function downloadEncoded(){
+  if(!window._encodedBlobUrl) return;
+  const a = document.createElement('a');
+  a.href = window._encodedBlobUrl;
+  a.download = 'cybpher-encoded.png';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+async function decryptPhoto(){
+  try{
+    const pass = getPasscode();
+    if(!decodeLoaded) throw new Error('Load the encoded PNG image first.');
+    setStatus('photoStatus','Extracting and decrypting...','warn');
+    const imgData = decodeCtx.getImageData(0,0,decodeCanvas.width, decodeCanvas.height);
+    const payload = extractBytesFromImageData(imgData);
+    const plain = await decryptBytes(payload, pass);
+    document.getElementById('photoOutput').value = dec.decode(plain);
+    setStatus('photoStatus','Decrypted successfully. Hidden message revealed.', 'ok');
+  }catch(e){ setStatus('photoStatus','Error: '+e.message,'err'); }
+}
+</script>
+</body>
+</html>

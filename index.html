@@ -466,6 +466,10 @@
     .payload-blue::before { background:var(--blue); }
     .payload-blue:hover { transform:scale(1.06) translateY(-10px) rotate(1deg); box-shadow:0 0 50px rgba(10,126,255,0.7),0 30px 60px rgba(10,126,255,0.2); }
     @keyframes floatBlue { 0%{transform:translateY(-4px)} 100%{transform:translateY(-12px)} }
+    .payload-green { border-color:var(--green); box-shadow:0 0 20px rgba(0,255,65,0.35),inset 0 0 40px rgba(0,255,65,0.06); animation:floatGreen 4s ease-in-out infinite alternate; animation-delay:1s; }
+    .payload-green::before { background:var(--green); }
+    .payload-green:hover { transform:scale(1.06) translateY(-10px) rotate(-1deg); box-shadow:0 0 50px rgba(0,255,65,0.6),0 30px 60px rgba(0,255,65,0.18); }
+    @keyframes floatGreen { 0%{transform:translateY(-2px)} 100%{transform:translateY(-10px)} }
     .payload-icon { font-size:4.5rem; filter:drop-shadow(0 0 12px currentColor); animation:iconPulse 2.5s ease-in-out infinite alternate; }
     @keyframes iconPulse { 0%{filter:drop-shadow(0 0 8px currentColor);transform:scale(1)} 100%{filter:drop-shadow(0 0 20px currentColor);transform:scale(1.08)} }
     .payload-card h3 { font-family:'Orbitron',monospace; font-size:1.8rem; font-weight:900; letter-spacing:2px; margin:0; }
@@ -853,8 +857,15 @@
         <span class="payload-badge" style="border:1px solid #0a7eff;color:#6bb0ff;"><i class="fas fa-lock"></i> BLUE TEAM READY</span>
         <div class="payload-launch" style="color:#aad0ff;">Secure Generator →</div>
       </a>
+      <a href="cybpher.html" class="payload-card payload-green">
+        <div class="payload-icon" style="color:#00ff41;"><i class="fas fa-user-secret"></i></div>
+        <h3 style="color:#00ff41;">CYBPHER</h3>
+        <p>Encrypt &amp; Decrypt · Text · Photo<br>Emoji Cipher · Passcode Locked</p>
+        <span class="payload-badge" style="border:1px solid #00ff41;color:#7dff9a;"><i class="fas fa-key"></i> PASSCODE LOCKED</span>
+        <div class="payload-launch" style="color:#9affb3;">Open Cybpher →</div>
+      </a>
     </div>
-    <div style="text-align:center;margin-top:6px;"><small style="color:rgba(0,255,247,0.55);letter-spacing:1px;">⚡ Red = offensive payloads &nbsp;|&nbsp; Blue = defensive toolkits ⚡</small></div>
+    <div style="text-align:center;margin-top:6px;"><small style="color:rgba(0,255,247,0.55);letter-spacing:1px;">⚡ Red = offensive &nbsp;|&nbsp; Blue = defensive &nbsp;|&nbsp; Green = encrypt/decrypt ⚡</small></div>
   </section>
 
   <!-- BADGES -->
