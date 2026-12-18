@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OWASP Hunting — Cyber Demon Arsenal</title>
+  <meta name="description" content="OWASP Hunting — a cyberpunk-styled security testing and vulnerability research reference. 65 categories of payloads, attack vectors, and methodology notes for authorized testing." />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <style>
+    :root{
+      --cyan:#00fff7; --cyan-dim:rgba(0,255,247,.12);
+      --red:#ff2255; --green:#00ff41; --blue:#0a7eff; --amber:#ffcc00; --purple:#b366ff;
+      --bg:#04070d; --panel:rgba(6,14,22,.86); --border:rgba(0,255,247,.28);
+      --text:#d8f5f5; --muted:#7fb8b8;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;overflow-x:hidden;min-height:100vh;}
+    a{color:var(--cyan);text-decoration:none}
+    /* grid bg */
+    .grid-bg{position:fixed;inset:0;z-index:-2;background-image:
+      linear-gradient(rgba(0,255,247,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,255,247,.045) 1px,transparent 1px);
+      background-size:56px 56px;animation:gridPulse 10s ease-in-out infinite alternate;}
+    @keyframes gridPulse{0%{opacity:.35}100%{opacity:.9}}
+    /* scanlines */
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1000;
+      background:repeating-linear-gradient(0deg,transparent 0px,transparent 2px,rgba(0,255,247,.015) 2px,rgba(0,255,247,.015) 4px);
+      animation:scan 12s linear infinite;}
+    @keyframes scan{from{background-position:0 0}to{background-position:0 400px}}
+    /* noise */
+    body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.28;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");}
+    .wrap{max-width:1280px;margin:0 auto;padding:0 20px;position:relative;z-index:5;}
+
+    /* top bar */
+    .topbar{position:sticky;top:0;z-index:900;background:rgba(4,7,13,.88);backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(0,255,247,.18);padding:12px 0;}
+    .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+    .brand{font-family:'Orbitron',monospace;font-weight:900;font-size:1rem;color:var(--cyan);letter-spacing:2px;display:flex;align-items:center;gap:10px;}
+    .brand .sig{color:var(--red);text-shadow:0 0 10px rgba(255,34,85,.6);}
+    .nav-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+    .nav-btn{font-family:'Share Tech Mono',monospace;font-size:.75rem;letter-spacing:1px;padding:8px 14px;border-radius:20px;
+      border:1px solid rgba(0,255,247,.35);color:var(--cyan);background:rgba(0,255,247,.05);transition:.2s;display:inline-flex;align-items:center;gap:8px;}
+    .nav-btn:hover{background:rgba(0,255,247,.14);box-shadow:0 0 14px rgba(0,255,247,.25);transform:translateY(-1px);}
+    .nav-btn.red{border-color:rgba(255,34,85,.5);color:#ff8899;background:rgba(255,34,85,.06);}
+    .nav-btn.red:hover{background:rgba(255,34,85,.16);box-shadow:0 0 14px rgba(255,34,85,.25);}
+
+    /* hero */
+    .hero{padding:70px 0 30px;text-align:center;position:relative;}
+    .hero-badge{display:inline-flex;align-items:center;gap:10px;padding:7px 18px;border-radius:30px;
+      border:1px solid rgba(255,34,85,.5);color:#ff99aa;background:rgba(255,34,85,.08);font-size:.72rem;letter-spacing:2px;margin-bottom:18px;}
+    .hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:pulse 1.6s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+    .glitch{font-family:'Orbitron',monospace;font-size:clamp(2rem,6vw,4.2rem);font-weight:900;letter-spacing:4px;color:#fff;position:relative;display:inline-block;
+      text-shadow:0 0 10px var(--cyan),0 0 30px rgba(0,255,247,.5);animation:glitch 5s infinite;}
+    .glitch .accent{color:var(--red);text-shadow:0 0 10px var(--red),0 0 30px rgba(255,34,85,.5);}
+    @keyframes glitch{0%,90%,100%{transform:none;text-shadow:0 0 10px var(--cyan),0 0 30px rgba(0,255,247,.5)}
+      91%{transform:skewX(-6deg) translate(-2px,0);text-shadow:-3px 0 var(--red),3px 0 #0ff}
+      93%{transform:skewX(4deg) translate(2px,0);text-shadow:3px 0 var(--red),-3px 0 #0ff}
+      95%{transform:none}}
+    .hero-sub{margin-top:16px;font-size:1rem;color:#9fdedd;max-width:860px;margin-left:auto;margin-right:auto;line-height:1.8;}
+    .hero-sub .hl{color:var(--cyan);}
+    .hero-cta{margin-top:26px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+    .btn{font-family:'Share Tech Mono',monospace;font-size:.85rem;letter-spacing:1px;padding:12px 24px;border-radius:30px;border:1px solid var(--cyan);
+      color:var(--cyan);background:rgba(0,255,247,.06);cursor:pointer;transition:.25s;display:inline-flex;align-items:center;gap:10px;}
+    .btn:hover{background:rgba(0,255,247,.16);box-shadow:0 0 22px rgba(0,255,247,.3);transform:translateY(-2px);color:#fff;}
+    .btn.solid{background:linear-gradient(135deg,rgba(255,34,85,.25),rgba(255,34,85,.05));border-color:var(--red);color:#ff99aa;}
+    .btn.solid:hover{background:rgba(255,34,85,.22);box-shadow:0 0 22px rgba(255,34,85,.35);color:#fff;}
+
+    /* stats */
+    .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:34px auto 10px;border:1px solid rgba(0,255,247,.2);border-radius:22px;overflow:hidden;background:rgba(0,20,28,.55);max-width:1100px;}
+    .stat{padding:18px 10px;text-align:center;border-right:1px solid rgba(0,255,247,.1);}
+    .stat:last-child{border-right:none}
+    .stat .v{font-family:'Orbitron',monospace;font-size:1.7rem;font-weight:900;color:var(--cyan);text-shadow:0 0 10px rgba(0,255,247,.6);display:block;}
+    .stat .k{font-size:.6rem;color:rgba(0,255,247,.6);letter-spacing:1.5px;margin-top:4px;display:block;}
+    .stat.r .v{color:var(--red);text-shadow:0 0 10px rgba(255,34,85,.6);}
+    .stat.g .v{color:var(--green);text-shadow:0 0 10px rgba(0,255,65,.5);}
+    .stat.a .v{color:var(--amber);text-shadow:0 0 10px rgba(255,204,0,.5);}
+
+    /* section */
+    .section{padding:26px 0 10px;}
+    .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
+    .sec-title{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;color:#fff;letter-spacing:2px;display:flex;align-items:center;gap:14px;}
+    .sec-title .line{flex:0 0 30px;height:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+    .sec-meta{font-size:.72rem;color:var(--muted);letter-spacing:1px;}
+
+    /* controls */
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;align-items:stretch;}
+    .search-wrap{flex:1 1 280px;position:relative;}
+    .search-wrap i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:rgba(0,255,247,.55);}
+    .search{width:100%;padding:14px 16px 14px 44px;border-radius:14px;border:1px solid rgba(0,255,247,.28);background:rgba(0,20,30,.7);
+      color:var(--text);font-family:'Share Tech Mono',monospace;font-size:.85rem;outline:none;transition:.2s;}
+    .search:focus{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,255,247,.18);}
+    .search::placeholder{color:#5f8f8f}
+    .filter-row{display:flex;gap:8px;flex-wrap:wrap;}
+    .pill{font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:.8px;padding:10px 14px;border-radius:12px;border:1px solid rgba(0,255,247,.22);
+      color:#9fdedd;background:rgba(0,255,247,.04);cursor:pointer;transition:.2s;white-space:nowrap;}
+    .pill:hover{border-color:rgba(0,255,247,.6);color:#fff;background:rgba(0,255,247,.1);}
+    .pill.active{border-color:var(--cyan);color:#001314;background:var(--cyan);box-shadow:0 0 16px rgba(0,255,247,.35);font-weight:bold;}
+    .pill .n{opacity:.7;margin-left:4px;}
+
+    /* grid */
+    .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;}
+    .cat-card{background:var(--panel);border:1px solid rgba(0,255,247,.18);border-radius:20px;padding:20px 18px 16px;position:relative;overflow:hidden;
+      transition:transform .25s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column;min-height:210px;}
+    .cat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 70%);opacity:.9;}
+    .cat-card::after{content:'';position:absolute;top:-80px;right:-80px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,247,.12),transparent 65%);opacity:0;transition:.3s;}
+    .cat-card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 0 28px rgba(0,255,247,.12),0 18px 40px rgba(0,0,0,.35);}
+    .cat-card:hover::after{opacity:1;}
+    .cat-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;}
+    .cat-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1rem;
+      border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25);color:var(--accent);flex-shrink:0;box-shadow:0 0 14px rgba(0,0,0,.2);}
+    .cat-group{font-size:.58rem;letter-spacing:1.4px;padding:5px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.12);color:var(--accent);
+      background:rgba(0,0,0,.25);text-transform:uppercase;white-space:nowrap;}
+    .cat-name{font-family:'Orbitron',monospace;font-size:.98rem;font-weight:700;color:#fff;letter-spacing:.5px;margin-bottom:8px;line-height:1.35;}
+    .cat-desc{font-size:.74rem;color:#9bcaca;line-height:1.75;flex:1;}
+    .cat-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,255,247,.08);flex-wrap:wrap;}
+    .cat-files{font-size:.62rem;color:#78a8a8;letter-spacing:.5px;}
+    .cat-files span{color:var(--accent);}
+    .cat-links{display:flex;gap:8px;}
+    .mini-link{font-size:.64rem;padding:6px 10px;border-radius:10px;border:1px solid rgba(0,255,247,.22);color:var(--cyan);background:rgba(0,255,247,.04);transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+    .mini-link:hover{background:rgba(0,255,247,.12);box-shadow:0 0 10px rgba(0,255,247,.18);}
+    .mini-link.gh{border-color:rgba(255,255,255,.18);color:#d8e8e8;}
+
+    /* group colors */
+    .g-injection{--accent:#ff5f7a;}
+    .g-access{--accent:#ffcc00;}
+    .g-auth{--accent:#b366ff;}
+    .g-server{--accent:#ff8c42;}
+    .g-config{--accent:#00fff7;}
+    .g-browser{--accent:#4da6ff;}
+    .g-network{--accent:#00ff41;}
+    .g-other{--accent:#9ef0ed;}
+
+    /* info panels */
+    .panels{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:10px;}
+    .panel{background:var(--panel);border:1px solid rgba(0,255,247,.18);border-radius:20px;padding:22px;}
+    .panel h3{font-family:'Orbitron',monospace;font-size:.9rem;color:var(--cyan);margin-bottom:12px;letter-spacing:1px;display:flex;align-items:center;gap:10px;}
+    .panel p,.panel li{font-size:.76rem;color:#a8cece;line-height:1.8;}
+    .panel ul{list-style:none;padding:0;}
+    .panel li{padding-left:14px;position:relative;margin-bottom:6px;}
+    .panel li::before{content:'>';position:absolute;left:0;color:var(--cyan);}
+    .code-block{background:rgba(0,0,0,.45);border:1px solid rgba(0,255,247,.14);border-radius:12px;padding:14px;margin-top:10px;font-size:.72rem;color:#9fffa8;line-height:1.9;overflow-x:auto;white-space:pre;}
+    .warn{border-color:rgba(255,204,0,.3);}
+    .warn h3{color:var(--amber);}
+    .warn li::before{color:var(--amber);}
+
+    /* footer */
+    footer{margin-top:40px;padding:28px 0 40px;border-top:1px solid rgba(0,255,247,.1);text-align:center;color:#6fa8a8;font-size:.75rem;line-height:1.9;}
+    footer .f-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;}
+    footer .f-links a{color:var(--cyan);}
+
+    .empty{padding:40px;text-align:center;color:#7aa;border:1px dashed rgba(0,255,247,.2);border-radius:18px;background:rgba(0,0,0,.2);}
+
+    @media (max-width:980px){.stats{grid-template-columns:repeat(3,1fr);} .panels{grid-template-columns:1fr;}}
+    @media (max-width:680px){
+      .hero{padding:46px 0 20px;}
+      .stats{grid-template-columns:repeat(2,1fr);}
+      .stat .v{font-size:1.3rem;}
+      .cat-grid{grid-template-columns:1fr;}
+      .topbar-inner{justify-content:center;}
+      .brand{width:100%;justify-content:center;}
+      .nav-links{justify-content:center;}
+      .sec-head{flex-direction:column;align-items:flex-start;}
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><i class="fas fa-skull-crossbones sig"></i> DEMON WARRIOR <span style="color:#355e5e;margin:0 4px;">/</span> <span style="color:var(--cyan)">ARSENAL</span></div>
+    <div class="nav-links">
+      <a class="nav-btn" href="index.html"><i class="fas fa-home"></i> PORTFOLIO</a>
+      <a class="nav-btn red" href="https://github.com/owasp/owasp-hunting" target="_blank" rel="noopener"><i class="fab fa-github"></i> OWASP REPO</a>
+      <a class="nav-btn" href="https://discord.gg/dgaDBJcWbG" target="_blank" rel="noopener"><i class="fab fa-discord"></i> COMMUNITY</a>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-badge"><span class="dot"></span> OWASP // VULNERABILITY RESEARCH REFERENCE // v1.0.4</div>
+    <h1 class="glitch">OWASP <span class="accent">HUNTING</span></h1>
+    <p class="hero-sub">
+      A curated arsenal of <span class="hl">testing payloads</span>, <span class="hl">attack vectors</span>, and <span class="hl">methodology notes</span> —
+      redesigned as a cyberpunk field manual for security researchers, pentesters, and bug bounty hunters.
+      <br><span style="color:#ff99aa;">For authorized testing only.</span> Not a scanner. Not an exploit framework.
+    </p>
+    <div class="hero-cta">
+      <a class="btn solid" href="https://github.com/owasp/owasp-hunting" target="_blank" rel="noopener"><i class="fab fa-github"></i> CLONE THE REPO</a>
+      <a class="btn" href="#arsenal"><i class="fas fa-crosshairs"></i> BROWSE ARSENAL</a>
+      <a class="btn" href="#quickstart"><i class="fas fa-terminal"></i> QUICK START</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat r"><span class="v" id="statCats">65</span><span class="k">CATEGORIES</span></div>
+      <div class="stat"><span class="v" id="statPayloads">0</span><span class="k">PAYLOAD FILES</span></div>
+      <div class="stat g"><span class="v">7</span><span class="k">ATTACK GROUPS</span></div>
+      <div class="stat a"><span class="v">v1.0.4</span><span class="k">RELEASE</span></div>
+      <div class="stat"><span class="v">MIT</span><span class="k">LICENSE</span></div>
+      <div class="stat r"><span class="v">MCP</span><span class="k">AGENT READY</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="arsenal">
+  <section class="section">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="line"></span>THE ARSENAL</h2>
+      <div class="sec-meta"><span id="shownCount">0</span> / <span id="totalCount">0</span> MODULES LOADED</div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input id="search" class="search" type="text" placeholder="Search categories, payloads, vectors... (e.g. sqli, jwt, ssrf, oauth)" autocomplete="off" />
+      </div>
+    </div>
+    <div class="filter-row" id="filters" style="margin-bottom:18px;">
+      <button class="pill active" data-group="All">All<span class="n">65</span></button>
+        <button class="pill" data-group="Injection">Injection<span class="n">19</span></button>
+        <button class="pill" data-group="Access control">Access control<span class="n">4</span></button>
+        <button class="pill" data-group="Auth">Auth<span class="n">8</span></button>
+        <button class="pill" data-group="Server-side">Server-side<span class="n">5</span></button>
+        <button class="pill" data-group="Config & design">Config & design<span class="n">20</span></button>
+        <button class="pill" data-group="Browser & protocol">Browser & protocol<span class="n">8</span></button>
+        <button class="pill" data-group="Network">Network<span class="n">1</span></button>
+    </div>
+
+    <div class="cat-grid" id="catGrid"></div>
+    <div class="empty" id="emptyState" style="display:none;">
+      <i class="fas fa-radar" style="font-size:1.6rem;color:var(--cyan);display:block;margin-bottom:10px;"></i>
+      NO MODULES MATCH YOUR QUERY.<br><span style="font-size:.72rem;">Try a different keyword or clear the filter.</span>
+    </div>
+  </section>
+
+  <section class="section" id="quickstart">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="line" style="background:var(--green);box-shadow:0 0 8px var(--green);"></span>QUICK START</h2>
+      <div class="sec-meta">PLAIN MARKDOWN + TEXT // NO BUILD STEP</div>
+    </div>
+    <div class="panels">
+      <div class="panel">
+        <h3><i class="fas fa-terminal" style="color:var(--green)"></i> CLONE & HUNT</h3>
+        <p>Grab the reference locally and search payloads instantly with standard tools.</p>
+        <div class="code-block">git clone https://github.com/OWASP/OWASP-Hunting.git
+cd OWASP-Hunting
+
+# read methodology first
+cat SQL-Injection/README.md
+
+# hunt for a specific payload
+grep -r "onerror=" XSS/xss-payloads.txt
+grep -r "{{7*7}}" SSTI/</div>
+      </div>
+      <div class="panel">
+        <h3><i class="fas fa-robot" style="color:var(--blue)"></i> MCP SERVER (AI AGENTS)</h3>
+        <p>Expose the collection to AI agents via a local Model Context Protocol server with source-attributed results.</p>
+        <div class="code-block">pip install owasp-hunting
+owasp-hunting-mcp index build \
+  --repo /path/to/OWASP-Hunting
+owasp-hunting-mcp serve \
+  --repo /path/to/OWASP-Hunting</div>
+        <p style="margin-top:10px;font-size:.7rem;color:#7fb8b8;">Runs locally. No payload execution. No network scanning. No repo writes.</p>
+      </div>
+      <div class="panel warn">
+        <h3><i class="fas fa-exclamation-triangle"></i> RULES OF ENGAGEMENT</h3>
+        <ul>
+          <li>Use only on systems you own or have explicit written permission to test.</li>
+          <li>In-scope bug bounty programs and controlled labs only.</li>
+          <li>Read the category README before using payloads — context matters.</li>
+          <li>Replace lab placeholders with values from systems you control.</li>
+          <li>Reference examples are not proof every target is vulnerable.</li>
+        </ul>
+        <p style="margin-top:12px;font-size:.68rem;color:#ffdd88;">Source: OWASP Hunting (MIT). Redesigned for the Demon Warrior portfolio.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-links">
+      <a href="index.html"><i class="fas fa-home"></i> Portfolio</a>
+      <a href="https://github.com/owasp/owasp-hunting" target="_blank" rel="noopener"><i class="fab fa-github"></i> OWASP/OWASP-Hunting</a>
+      <a href="https://owasp.org/www-project-web-security-testing-guide/" target="_blank" rel="noopener">OWASP WSTG</a>
+      <a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener">OWASP Top 10</a>
+      <a href="https://discord.gg/dgaDBJcWbG" target="_blank" rel="noopener"><i class="fab fa-discord"></i> Discord</a>
+    </div>
+    <div>OWASP Hunting content © OWASP contributors (MIT). Cyberpunk UI adaptation for <span style="color:var(--cyan);">Demon Warrior</span> portfolio.</div>
+    <div style="margin-top:6px;color:#557a7a;">For authorized security testing and education only. <a href="https://github.com/owasp/owasp-hunting/blob/main/DISCLAIMER.md" target="_blank" rel="noopener" style="color:#7fb8b8;">Disclaimer</a></div>
+  </div>
+</footer>
+
+<script>
+const CATS = [{"name": "CRLF-Injection", "label": "CRLF Injection", "group": "Injection", "desc": "CRLF injection happens when untrusted input containing carriage-return and line-feed characters (\\r\\n, %0d%0a) is written into an HTTP response header, a redirect Location, a log line, an email header or a raw...", "payloads": ["crlf-injection-payloads.txt"], "readme": true}, {"name": "CSS-Injection", "label": "CSS Injection", "group": "Injection", "desc": "CSS injection occurs when untrusted input becomes stylesheet syntax, a declaration, selector or style attribute. Impact depends on the sink, browser, CSP and accessible DOM data; stylesheet control does not...", "payloads": ["css-injection-payloads.txt"], "readme": true}, {"name": "CSV-Injection", "label": "CSV Injection", "group": "Injection", "desc": "CSV Injection (also known as Formula Injection) is a vulnerability that occurs when websites embed untrusted input inside CSV files. When a spreadsheet application (like Microsoft Excel, LibreOffice Calc, or Google...", "payloads": ["csv-injection-payloads.txt"], "readme": true}, {"name": "Command-Injection", "label": "Comm& Injection", "group": "Injection", "desc": "Command injection is a cyber attack that involves executing arbitrary commands on a host operating system. This vulnerability occurs when an application passes unsafe user-supplied data to a system shell.", "payloads": ["argument-injection-payloads.txt", "command-injection-payloads.txt"], "readme": true}, {"name": "Email-Injection", "label": "Email Injection", "group": "Injection", "desc": "Email injection occurs when user input is placed into a mail message or protocol command without stripping CR/LF or MIME structure. Typical sinks are contact and invite forms, password-reset mailers, \"send to a...", "payloads": ["email-injection-payloads.txt"], "readme": true}, {"name": "Expression-Language-Injection", "label": "Expression Language Injection", "group": "Injection", "desc": "Many Java frameworks evaluate expressions at runtime: OGNL (Struts, Confluence), Spring Expression Language (SpEL), Jakarta/Unified EL (JSP, JSF), MVEL and Groovy. When user input reaches an expression evaluator, the...", "payloads": ["expression-language-payloads.txt"], "readme": true}, {"name": "LDAP-Injection", "label": "LDAP Injection", "group": "Injection", "desc": "LDAP Injection is an attack used to exploit web applications that construct LDAP statements based on user input. When an application fails to properly sanitize user input, it's possible to modify LDAP statements...", "payloads": ["ldap-injection-payloads.txt"], "readme": true}, {"name": "Log-Injection", "label": "Log Injection", "group": "Injection", "desc": "Log injection vulnerabilities occur when an application includes untrusted data in log files without proper validation or encoding. Attackers can exploit this to forge log entries, inject malicious content into logs,...", "payloads": ["log-injection-payloads.txt"], "readme": true}, {"name": "NoSQL-Injection", "label": "NoSQL Injection", "group": "Injection", "desc": "NoSQL injection is a vulnerability where an attacker can inject or manipulate NoSQL queries to bypass authentication, extract data, or perform unauthorized operations. This affects databases like MongoDB, CouchDB,...", "payloads": ["nosql-injection-payloads.txt"], "readme": true}, {"name": "Prompt-Injection", "label": "Prompt Injection", "group": "Injection", "desc": "Prompt Injection vulnerabilities occur in AI/LLM-powered applications where user input can manipulate the system's prompts or instructions. This can lead to unauthorized actions, data leakage, or bypassing of...", "payloads": ["indirect-agent-payloads.txt", "mcp-tool-poisoning-payloads.txt", "prompt-injection-payloads.txt"], "readme": true}, {"name": "Prototype-Pollution", "label": "Prototype Pollution", "group": "Injection", "desc": "Prototype pollution is a JavaScript vulnerability that occurs when an attacker is able to inject properties into Object.prototype (or another object's prototype chain) via untrusted input. Because nearly every object...", "payloads": ["prototype-pollution-payloads.txt"], "readme": true}, {"name": "SQL-Injection", "label": "SQL Injection", "group": "Injection", "desc": "SQL injection is a web security vulnerability that allows an attacker to interfere with the queries that an application makes to its database. This can allow an attacker to view, modify, or delete data that they are...", "payloads": ["orm-and-context-payloads.txt", "sql-injection-payloads.txt"], "readme": true}, {"name": "SSI-ESI-Injection", "label": "SSI ESI Injection", "group": "Injection", "desc": "SSI directives are evaluated by web servers such as Apache and nginx (with SSI enabled) when a response contains <!--#...--> tags. ESI tags (<esi:...>) are evaluated by caches and CDNs such as Varnish, Akamai, Fastly...", "payloads": ["ssi-esi-payloads.txt"], "readme": true}, {"name": "SSJI", "label": "SSJI", "group": "Injection", "desc": "Server-Side JavaScript Injection (SSJI) is a vulnerability that occurs when user-controlled input is evaluated or executed as JavaScript code on the server side. This commonly affects Node.js applications, but can...", "payloads": ["ssji-payloads.txt"], "readme": true}, {"name": "SSTI", "label": "SSTI", "group": "Injection", "desc": "Server-Side Template Injection occurs when user input is embedded in a template in an unsafe manner, allowing attackers to inject template directives and execute arbitrary code on the server. SSTI can lead to remote...", "payloads": ["ssti-payloads.txt"], "readme": true}, {"name": "XML-Injection", "label": "XML Injection", "group": "Injection", "desc": "XML Injection vulnerabilities occur when user-supplied data is inserted into XML documents without proper validation or sanitization. This can lead to XML External Entity (XXE) attacks, XML injection attacks, and...", "payloads": ["xml-injection-payloads.txt"], "readme": true}, {"name": "XPath-XSLT-Injection", "label": "XPath XSLT Injection", "group": "Injection", "desc": "XPath injection occurs when user input is concatenated into an XPath query against an XML data store, allowing authentication bypass and data extraction. XSLT injection occurs when input reaches a stylesheet or a...", "payloads": ["xpath-xslt-payloads.txt"], "readme": true}, {"name": "XSS", "label": "XSS", "group": "Injection", "desc": "Cross-Site Scripting (XSS) attacks are a type of injection in which malicious scripts are injected into otherwise benign and trusted websites. XSS attacks occur when an attacker uses a web application to send...", "payloads": ["advanced-xss-payloads.txt", "context-sanitizer-payloads.txt", "xss-payloads.txt"], "readme": true}, {"name": "XXE", "label": "XXE", "group": "Injection", "desc": "XXE occurs when an XML parser resolves attacker-controlled DTDs, entities or external resources. Impact ranges from local file disclosure and SSRF to denial of service and, in some parser/language combinations, code...", "payloads": ["xxe-payloads.txt"], "readme": true}, {"name": "API-Authorization", "label": "API Authorization", "group": "Access control", "desc": "API authorization must protect objects, individual properties and privileged functions. An authenticated client must not be able to assign protected fields, obtain another tenant's data, or invoke functions outside...", "payloads": ["api-authorization-payloads.txt"], "readme": true}, {"name": "IDOR", "label": "IDOR", "group": "Access control", "desc": "Insecure Direct Object References (IDOR) occur when an application provides direct access to objects based on user-supplied input. As a result, attackers can bypass authorization and access resources directly by...", "payloads": ["idor-payloads.txt"], "readme": true}, {"name": "Open-Redirect", "label": "Open Redirect", "group": "Access control", "desc": "Open redirect vulnerabilities occur when a web application accepts user-controlled input that specifies a link to an external site and uses that link in a redirect. This can be used for phishing attacks or to bypass...", "payloads": ["open-redirect-payloads.txt"], "readme": true}, {"name": "Path-Traversal", "label": "Path Traversal", "group": "Access control", "desc": "Path traversal (also known as directory traversal) is a web security vulnerability that allows an attacker to read arbitrary files on the server that is running an application. This might include application code and...", "payloads": ["lfi-wrapper-payloads.txt", "path-traversal-payloads.txt"], "readme": true}, {"name": "Authentication-Bypass", "label": "Authentication Bypass", "group": "Auth", "desc": "Authentication bypass vulnerabilities allow an attacker to gain access to a system without providing valid credentials. These vulnerabilities can result from flawed authentication logic, improper session management,...", "payloads": ["403_bypass_headers.txt", "auth-bypass-payloads.txt"], "readme": true}, {"name": "MFA-Bypass", "label": "MFA Bypass", "group": "Auth", "desc": "Multi-factor authentication fails when the second factor is not enforced consistently, can be guessed or reused, or can be skipped by changing state, endpoints or client-side values. Most real bypasses are logic...", "payloads": ["mfa-bypass-payloads.txt"], "readme": true}, {"name": "OAuth-OIDC", "label": "OAuth OIDC", "group": "Auth", "desc": "OAuth/OIDC vulnerabilities arise when authorization responses, tokens or linked identities are not bound to the correct client, issuer, user session and redirect destination. OAuth authorization and OIDC...", "payloads": ["oauth-oidc-payloads.txt"], "readme": true}, {"name": "Password-Reset", "label": "Password Reset", "group": "Auth", "desc": "Password reset vulnerabilities occur when the password recovery mechanism is poorly implemented, allowing attackers to take over user accounts. These vulnerabilities are critical as they directly lead to account...", "payloads": ["password-reset-payloads.txt"], "readme": true}, {"name": "Rate-Limit-Bypass", "label": "Rate Limit Bypass", "group": "Auth", "desc": "Rate limiting, account lockout and CAPTCHA protect login, reset, verification, search and expensive API endpoints from brute force, enumeration and abuse. They are weak when the limit key is attacker-controlled...", "payloads": ["rate-limit-bypass-payloads.txt"], "readme": true}, {"name": "SAML-Vulnerabilities", "label": "SAML Vulnerabilities", "group": "Auth", "desc": "SAML implementation flaws arise when a service provider consumes an assertion that was not correctly signed, bound to its request, intended for its audience, or still valid. XML structure and signature verification...", "payloads": ["saml-vulnerabilities-payloads.txt"], "readme": true}, {"name": "Session-Management", "label": "Session Management", "group": "Auth", "desc": "Session management binds browser state and tokens to an authenticated identity over time. Testing must cover rotation, expiry, logout, recovery, privilege changes and refresh-token reuse rather than only token shape.", "payloads": ["session-management-payloads.txt"], "readme": true}, {"name": "Weak-Passwords", "label": "Weak Passwords", "group": "Auth", "desc": "Weak password vulnerabilities occur when systems allow or use passwords that are easily guessable or commonly used. This includes default passwords, dictionary words, and simple patterns that can be easily...", "payloads": ["weak-passwords-extended.txt", "weak-passwords-payloads.txt"], "readme": true}, {"name": "Deserialization", "label": "Deserialization", "group": "Server-side", "desc": "Insecure deserialization vulnerabilities occur when untrusted data is used to abuse the logic of an application, inflict a denial of service attack, or execute arbitrary code upon deserialization. This is...", "payloads": ["additional-library-payloads.txt", "deserialization-payloads.txt"], "readme": true}, {"name": "File-Upload", "label": "File Upload", "group": "Server-side", "desc": "File upload vulnerabilities occur when a web application allows users to upload files without properly validating the file type, content, or destination. Attackers can exploit these vulnerabilities to upload...", "payloads": ["file-upload-payloads.txt", "processing-storage-payloads.txt"], "readme": true}, {"name": "SSRF", "label": "SSRF", "group": "Server-side", "desc": "Server-Side Request Forgery (SSRF) is a web security vulnerability that allows an attacker to induce the server-side application to make HTTP requests to an arbitrary domain of the attacker's choosing. This can lead...", "payloads": ["advanced-ssrf-payloads.txt", "headless-renderer-payloads.txt", "ssrf-payloads.txt"], "readme": true}, {"name": "Symbolic-Link-Attacks", "label": "Symbolic Link Attacks", "group": "Server-side", "desc": "Symbolic link attacks, also known as symlink attacks, exploit the behavior of symbolic links (symlinks) in file systems. A symbolic link is a file that points to another file or directory. Attackers can manipulate...", "payloads": ["symbolic-link-payloads.txt"], "readme": true}, {"name": "Timing-Attacks", "label": "Timing Attacks", "group": "Server-side", "desc": "Timing attacks are a type of side-channel attack where an attacker can discover information by analyzing the time it takes for a system to respond to different inputs. These attacks exploit variations in processing...", "payloads": ["timing-attacks-payloads.txt"], "readme": true}, {"name": "Business-Logic", "label": "Business Logic", "group": "Config & design", "desc": "Business logic vulnerabilities are flaws in the design and implementation of an application that allow an attacker to elicit unintended behavior. These vulnerabilities occur when the application's legitimate...", "payloads": ["business-logic-payloads.txt", "workflow-race-payloads.txt"], "readme": true}, {"name": "CORS-Misconfiguration", "label": "CORS Misconfiguration", "group": "Config & design", "desc": "Cross-Origin Resource Sharing (CORS) misconfiguration occurs when a web application incorrectly configures the CORS headers, allowing unauthorized domains to access sensitive resources. This can lead to data theft,...", "payloads": ["cors-misconfiguration-payloads.txt"], "readme": true}, {"name": "Cache-Poisoning", "label": "Cache Poisoning", "group": "Config & design", "desc": "Web cache poisoning exploits the gap between what a cache treats as part of the cache key and what the origin server actually uses to generate a response. By sending a request with an unkeyed input (e.g. a header the...", "payloads": ["cache-normalization-payloads.txt", "cache-poisoning-payloads.txt", "web-cache-deception-payloads.txt"], "readme": true}, {"name": "Cloud-Container-Security", "label": "Cloud Container Security", "group": "Config & design", "desc": "Cloud and container weaknesses are mostly misconfiguration: public storage, over-privileged identities, exposed management interfaces, reachable metadata services, and containers or clusters with unsafe defaults....", "payloads": ["cloud-container-payloads.txt"], "readme": true}, {"name": "Discovery-Wordlists", "label": "Discovery Wordlists", "group": "Config & design", "desc": "Discovery is finding the inputs and endpoints that are not linked from the interface: hidden query parameters, API routes, admin and internal paths, debug headers and alternate file extensions. These lists are short,...", "payloads": ["discovery-wordlists.txt"], "readme": true}, {"name": "HTTP-Parameter-Pollution", "label": "HTTP Parameter Pollution", "group": "Config & design", "desc": "HTTP Parameter Pollution sends the same parameter more than once, or in several locations, and exploits disagreement about which value wins. A WAF, a front-end validation layer and a back-end framework often pick...", "payloads": ["http-parameter-pollution-payloads.txt"], "readme": true}, {"name": "HTTP-Request-Smuggling", "label": "HTTP Request Smuggling", "group": "Config & design", "desc": "HTTP Request Smuggling occurs when the front-end and back-end servers disagree about where one request ends and the next begins. This vulnerability allows attackers to bypass security controls, gain unauthorized...", "payloads": ["http-request-smuggling-payloads.txt", "modern-desync-payloads.txt"], "readme": true}, {"name": "Host-Header-Attacks", "label": "Host Header Attacks", "group": "Config & design", "desc": "Applications and intermediaries often trust the Host header, or related headers such as X-Forwarded-Host, to build absolute URLs, route requests, select virtual hosts and make cache keys. When the value is...", "payloads": ["host-header-payloads.txt"], "readme": true}, {"name": "Information-Disclosure", "label": "Information Disclosure", "group": "Config & design", "desc": "Information disclosure is the unintended exposure of source code, credentials, internal paths, configuration, version data, personal data or debugging output. By itself it is often low severity, but exposed secrets,...", "payloads": ["information-disclosure-payloads.txt"], "readme": true}, {"name": "JWT-Vulnerabilities", "label": "JWT Vulnerabilities", "group": "Config & design", "desc": "JWT vulnerabilities occur when JSON Web Tokens are improperly implemented or validated, allowing attackers to forge tokens, escalate privileges, or bypass authentication mechanisms. JWTs are widely used for...", "payloads": ["claim-lifecycle-payloads.txt", "jwt-vulnerabilities-payloads.txt"], "readme": true}, {"name": "Race-Conditions", "label": "Race Conditions", "group": "Config & design", "desc": "A race condition occurs when the outcome of an operation depends on the timing of concurrent requests. In web applications the common form is limit overrun: a check (\"has this coupon been used?\") and the update that...", "payloads": ["race-conditions-payloads.txt"], "readme": true}, {"name": "ReDoS", "label": "ReDoS", "group": "Config & design", "desc": "ReDoS exploits regular expressions that backtrack exponentially or polynomially on crafted input. A single request can pin a CPU core for seconds or minutes and, on single-threaded runtimes such as Node.js, block...", "payloads": ["redos-payloads.txt"], "readme": true}, {"name": "Secrets-Exposure", "label": "Secrets Exposure", "group": "Config & design", "desc": "Credentials, tokens and keys leak through client-side JavaScript and source maps, public repositories and their history, build artifacts, container layers, mobile app packages, logs and error pages. A leaked secret...", "payloads": ["secrets-exposure-patterns.txt"], "readme": true}, {"name": "Security-Misconfiguration", "label": "Security Misconfiguration", "group": "Config & design", "desc": "Security misconfiguration vulnerabilities arise from insecure default configurations, incomplete or ad-hoc configurations, open cloud storage, misconfigured HTTP headers, and verbose error messages containing...", "payloads": ["default-credentials-payloads.txt", "misconfiguration-paths-payloads.txt"], "readme": true}, {"name": "Subdomain-Takeover", "label": "Subdomain Takeover", "group": "Config & design", "desc": "A subdomain takeover happens when a DNS record (usually a CNAME, but also A, NS or MX) points at a third-party service or resource that is no longer claimed, so an attacker can register the resource and serve content...", "payloads": ["subdomain-takeover-payloads.txt"], "readme": true}, {"name": "Supply-Chain-CI-CD", "label": "Supply Chain CI CD", "group": "Config & design", "desc": "Software supply-chain and CI/CD weaknesses let an attacker run code in a build, publish or deploy pipeline without touching the production application. This category covers dependency confusion and typosquatting,...", "payloads": ["supply-chain-ci-payloads.txt"], "readme": true}, {"name": "Type-Juggling", "label": "Type Juggling", "group": "Config & design", "desc": "Loosely typed languages convert values implicitly when comparing or processing them. PHP's ==, JavaScript's == and isNaN, and permissive JSON/YAML parsing allow different values to compare as equal or select...", "payloads": ["type-juggling-payloads.txt"], "readme": true}, {"name": "Vulnerable-Components", "label": "Vulnerable Components", "group": "Config & design", "desc": "Using components with known vulnerabilities can lead to serious security breaches. This includes libraries, frameworks, and other software modules that run with the same privileges as the application. Vulnerable...", "payloads": ["cve-reference-list.txt", "vulnerable-components-list.txt"], "readme": true}, {"name": "WAF-Bypass", "label": "WAF Bypass", "group": "Config & design", "desc": "Web application firewalls and input filters inspect requests with rules and parsers that often differ from the application's own parsing. Bypasses exploit the mismatch: a different view of encoding, body structure,...", "payloads": ["waf-bypass-payloads.txt"], "readme": true}, {"name": "Weak-Cryptography", "label": "Weak Cryptography", "group": "Config & design", "desc": "Weak cryptography vulnerabilities occur when applications use outdated, weak, or improperly implemented cryptographic algorithms and protocols. This can lead to data exposure, man-in-the-middle attacks, and other...", "payloads": ["weak-crypto-payloads.txt"], "readme": true}, {"name": "CSRF", "label": "CSRF", "group": "Browser & protocol", "desc": "CSRF occurs when a browser sends ambient credentials with a cross-site request and the application accepts an unauthorized state change. CORS response readability is not required for a CSRF attack.", "payloads": ["csrf-payloads.txt"], "readme": true}, {"name": "Clickjacking", "label": "Clickjacking", "group": "Browser & protocol", "desc": "Clickjacking tricks a user into clicking a control in a framed, transparent or disguised page. The user believes they are interacting with the attacker's page, while the click lands on a state-changing action in an...", "payloads": ["clickjacking-payloads.txt"], "readme": true}, {"name": "DOM-Based-Attacks", "label": "DOM Based Attacks", "group": "Browser & protocol", "desc": "Client-side flaws occur entirely in the browser: JavaScript reads attacker-controllable sources (location, document.referrer, window.name, postMessage, storage) and writes them to dangerous sinks (innerHTML, eval,...", "payloads": ["dom-based-payloads.txt"], "readme": true}, {"name": "GraphQL-Security", "label": "GraphQL Security", "group": "Browser & protocol", "desc": "GraphQL endpoints expose resolver, field and subscription boundaries that require authorization independently of schema discovery and HTTP routing. Query batching, aliases and nested relationships can exercise...", "payloads": ["graphql-security-payloads.txt"], "readme": true}, {"name": "Mobile-Deeplinks", "label": "Mobile Deeplinks", "group": "Browser & protocol", "desc": "Mobile apps expose entry points through custom URL schemes, Android intent filters, App Links and Universal Links, and they embed WebViews that can reach native code through JavaScript bridges. If these entry points...", "payloads": ["mobile-deeplinks-payloads.txt"], "readme": true}, {"name": "SOAP-gRPC-Security", "label": "SOAP gRPC Security", "group": "Browser & protocol", "desc": "SOAP/WS- services and gRPC are RPC-style APIs with their own attack surface. SOAP exposes a machine-readable contract (WSDL) and XML processing (see XXE/, XML-Injection/), and gRPC exposes strongly typed protobuf...", "payloads": ["soap-grpc-payloads.txt"], "readme": true}, {"name": "WebSocket-Security", "label": "WebSocket Security", "group": "Browser & protocol", "desc": "WebSocket security depends on handshake authentication, browser Origin handling and authorization of individual messages. A successful protocol upgrade does not prove access to protected data or actions. WebSockets...", "payloads": ["websocket-security-payloads.txt"], "readme": true}, {"name": "XS-Leaks", "label": "XS Leaks", "group": "Browser & protocol", "desc": "XS-Leaks infer otherwise unreadable cross-origin state through observable browser behavior such as load events, timing, framing and window relationships. The leak must distinguish a protected state, not merely...", "payloads": ["xs-leaks-payloads.txt"], "readme": true}, {"name": "Tor-Based-Attacks", "label": "Tor Based Attacks", "group": "Network", "desc": "Tor (The Onion Router) is a network designed for anonymous communication. While Tor provides privacy benefits, it also presents unique security challenges for web applications. Attackers can abuse Tor to conduct...", "payloads": ["tor-based-payloads.txt"], "readme": true}];
+const TOTAL_PAYLOADS = 85;
+
+const groupClass = {
+  'Injection': 'g-injection',
+  'Access control': 'g-access',
+  'Auth': 'g-auth',
+  'Server-side': 'g-server',
+  'Config & design': 'g-config',
+  'Browser & protocol': 'g-browser',
+  'Network': 'g-network'
+};
+const groupIcon = {
+  'Injection': 'fa-syringe',
+  'Access control': 'fa-door-open',
+  'Auth': 'fa-id-badge',
+  'Server-side': 'fa-server',
+  'Config & design': 'fa-cogs',
+  'Browser & protocol': 'fa-globe',
+  'Network': 'fa-network-wired'
+};
+
+const grid = document.getElementById('catGrid');
+const search = document.getElementById('search');
+const empty = document.getElementById('emptyState');
+const shownCount = document.getElementById('shownCount');
+const totalCount = document.getElementById('totalCount');
+let activeGroup = 'All';
+
+function esc(s){ return (s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+function render(){
+  const q = search.value.trim().toLowerCase();
+  const items = CATS.filter(c => {
+    if(activeGroup !== 'All' && c.group !== activeGroup) return false;
+    if(!q) return true;
+    const hay = (c.name+' '+c.label+' '+c.group+' '+c.desc+' '+(c.payloads||[]).join(' ')).toLowerCase();
+    return hay.includes(q);
+  });
+  shownCount.textContent = items.length;
+  totalCount.textContent = CATS.length;
+  if(!items.length){ grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  grid.innerHTML = items.map(c => {
+    const gc = groupClass[c.group] || 'g-other';
+    const icon = groupIcon[c.group] || 'fa-bug';
+    const repoBase = 'https://github.com/owasp/owasp-hunting/tree/main/' + encodeURIComponent(c.name);
+    const readme = 'https://github.com/owasp/owasp-hunting/blob/main/' + encodeURIComponent(c.name) + '/README.md';
+    const payloadCount = (c.payloads||[]).length;
+    const payloadLabel = payloadCount === 1 ? '1 payload file' : payloadCount + ' payload files';
+    return `<article class="cat-card ${gc}">
+      <div class="cat-top">
+        <div class="cat-icon"><i class="fas ${icon}"></i></div>
+        <div class="cat-group">${esc(c.group)}</div>
+      </div>
+      <div class="cat-name">${esc(c.label)}</div>
+      <div class="cat-desc">${esc(c.desc || 'Security testing reference, payloads, and methodology notes.')}</div>
+      <div class="cat-foot">
+        <div class="cat-files"><span>${payloadCount}</span> ${payloadCount === 1 ? 'payload' : 'payloads'} · <span>README</span></div>
+        <div class="cat-links">
+          <a class="mini-link" href="${readme}" target="_blank" rel="noopener"><i class="fas fa-book"></i> README</a>
+          <a class="mini-link gh" href="${repoBase}" target="_blank" rel="noopener"><i class="fab fa-github"></i> FILES</a>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+document.getElementById('filters').addEventListener('click', (e) => {
+  const btn = e.target.closest('.pill');
+  if(!btn) return;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  activeGroup = btn.dataset.group;
+  render();
+});
+search.addEventListener('input', render);
+
+document.getElementById('statCats').textContent = CATS.length;
+document.getElementById('statPayloads').textContent = TOTAL_PAYLOADS;
+render();
+</script>
+</body>
+</html>

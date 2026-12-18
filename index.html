@@ -446,7 +446,7 @@
     .badge-photo,.thm-img { width:100%; border-radius:16px; margin-bottom:12px; border:1px solid var(--border); }
 
     /* payload */
-    .payload-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:48px; margin:2.5rem 0; }
+    .payload-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:32px; margin:2.5rem 0; }
     .payload-card {
       width:330px; background:rgba(4,10,16,0.9); backdrop-filter:blur(16px);
       border-radius:40px; padding:2rem 1.8rem; text-align:center;
@@ -470,6 +470,10 @@
     .payload-green::before { background:var(--green); }
     .payload-green:hover { transform:scale(1.06) translateY(-10px) rotate(-1deg); box-shadow:0 0 50px rgba(0,255,65,0.6),0 30px 60px rgba(0,255,65,0.18); }
     @keyframes floatGreen { 0%{transform:translateY(-2px)} 100%{transform:translateY(-10px)} }
+    .payload-purple { border-color:#b366ff; box-shadow:0 0 20px rgba(179,102,255,0.35),inset 0 0 40px rgba(179,102,255,0.06); animation:floatPurple 4s ease-in-out infinite alternate; animation-delay:1.5s; }
+    .payload-purple::before { background:#b366ff; }
+    .payload-purple:hover { transform:scale(1.06) translateY(-10px) rotate(1deg); box-shadow:0 0 50px rgba(179,102,255,0.6),0 30px 60px rgba(179,102,255,0.18); }
+    @keyframes floatPurple { 0%{transform:translateY(-3px)} 100%{transform:translateY(-11px)} }
     .payload-icon { font-size:4.5rem; filter:drop-shadow(0 0 12px currentColor); animation:iconPulse 2.5s ease-in-out infinite alternate; }
     @keyframes iconPulse { 0%{filter:drop-shadow(0 0 8px currentColor);transform:scale(1)} 100%{filter:drop-shadow(0 0 20px currentColor);transform:scale(1.08)} }
     .payload-card h3 { font-family:'Orbitron',monospace; font-size:1.8rem; font-weight:900; letter-spacing:2px; margin:0; }
@@ -864,8 +868,15 @@
         <span class="payload-badge" style="border:1px solid #00ff41;color:#7dff9a;"><i class="fas fa-key"></i> PASSCODE LOCKED</span>
         <div class="payload-launch" style="color:#9affb3;">Open Cybpher →</div>
       </a>
+      <a href="owasp-hunting.html" class="payload-card payload-purple">
+        <div class="payload-icon" style="color:#b366ff;"><i class="fas fa-crosshairs"></i></div>
+        <h3 style="color:#d099ff;">OWASP HUNTING</h3>
+        <p>65 Vuln Categories · Payload Arsenal<br>Attack Vectors · Methodology Notes</p>
+        <span class="payload-badge" style="border:1px solid #b366ff;color:#d099ff;"><i class="fas fa-bug"></i> 65 MODULES</span>
+        <div class="payload-launch" style="color:#e0c0ff;">Enter Arsenal →</div>
+      </a>
     </div>
-    <div style="text-align:center;margin-top:6px;"><small style="color:rgba(0,255,247,0.55);letter-spacing:1px;">⚡ Red = offensive &nbsp;|&nbsp; Blue = defensive &nbsp;|&nbsp; Green = encrypt/decrypt ⚡</small></div>
+    <div style="text-align:center;margin-top:6px;"><small style="color:rgba(0,255,247,0.55);letter-spacing:1px;">⚡ Red = offensive &nbsp;|&nbsp; Blue = defensive &nbsp;|&nbsp; Green = encrypt/decrypt &nbsp;|&nbsp; Purple = OWASP hunting arsenal ⚡</small></div>
   </section>
 
   <!-- BADGES -->
