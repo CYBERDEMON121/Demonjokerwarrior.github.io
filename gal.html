@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Demon Warrior | Gallery · Blog · Comments</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b111c' stroke='%2322d3ee' stroke-width='3'/%3E%3Cpath d='M18 22l14 10-14 10M34 42h12' fill='none' stroke='%2322d3ee' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
   <style>
@@ -24,13 +25,10 @@
       color: #d8f5f5;
       font-family: 'Share Tech Mono', monospace;
       overflow-x: hidden;
-      cursor: none;
     }
-    @media (max-width:768px) { body { cursor: auto; } }
 
-    /* CURSOR */
-    #cursor-ring { position:fixed;width:36px;height:36px;border:2px solid var(--cyan);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width 0.2s,height 0.2s;mix-blend-mode:screen; }
-    #cursor-dot  { position:fixed;width:6px;height:6px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--cyan); }
+    /* CURSOR (disabled for standard accessibility) */
+    #cursor-ring, #cursor-dot { display:none; }
 
     /* SCANLINES */
     body::before { content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0px,rgba(0,0,0,0) 2px,rgba(0,255,247,0.018) 2px,rgba(0,255,247,0.018) 4px);pointer-events:none;z-index:1000;animation:scanMove 12s linear infinite; }
@@ -179,10 +177,10 @@
     .gallery-item:hover img { filter: brightness(1) saturate(1.5); }
     .gallery-overlay {
       position: absolute; inset: 0;
-      background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, transparent 60%);
+      background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.25) 45%, transparent 75%);
       display: flex; flex-direction: column; justify-content: flex-end;
       padding: 16px;
-      opacity: 0; transition: opacity 0.3s;
+      opacity: 1; transition: opacity 0.3s;
     }
     .gallery-item:hover .gallery-overlay { opacity: 1; }
     .gallery-title { font-family:'Orbitron',monospace; font-size:0.85rem; color:#fff; margin-bottom:4px; }
@@ -457,8 +455,9 @@
 
 <!-- NAV -->
 <nav>
-  <a class="nav-logo" href="#"><span>☠</span> CYBER DEMON</a>
+  <a class="nav-logo" href="index.html"><span>&gt;_</span> BALAJI G // ARCHIVE</a>
   <ul class="nav-links">
+    <li><a href="index.html">← Portfolio</a></li>
     <li><a href="#" onclick="switchTab('gallery');return false;">Gallery</a></li>
     <li><a href="#" onclick="switchTab('blog');return false;">Blog</a></li>
     <li><a href="#" onclick="switchTab('comments');return false;">Comments</a></li>
@@ -616,21 +615,19 @@ function showToast(msg, isError=false) {
 document.getElementById('year').textContent = new Date().getFullYear();
 
 // ════════════════════════════════════════════════
-// GALLERY DATA (with real images gal1.png ... gal12.png)
+// GALLERY DATA (mapped to verified repository assets)
 // ════════════════════════════════════════════════
 const galleryData = [
-  { id:1, cat:'ctf',   color:'#ff2255', title:'CTF Champion',       sub:'YukthiCTF 2024',       hex:'#1a0008', img:'gal1.png' },
-  { id:2, cat:'tools', color:'#00fff7', title:'RAT Builder',        sub:'Custom C2 Framework',  hex:'#001a1a', img:'gal2.png' },
-  { id:3, cat:'certs', color:'#ffcc00', title:'THM Certificate',    sub:'Offensive PenTest',    hex:'#1a1400', img:'gal3.png' },
-  { id:4, cat:'ops',   color:'#ff6600', title:'Red Op: Phoenix',    sub:'Internal Network',    hex:'#1a0800', img:'gal4.png' },
-  { id:5, cat:'ctf',   color:'#00ff41', title:'CTF — Web Exploit',  sub:'SQL Injection Chain',  hex:'#001a00', img:'gal5.png' },
-  { id:6, cat:'tools', color:'#0a7eff', title:'Payload Generator',  sub:'AV Bypass Engine',     hex:'#00081a', img:'gal6.png' },
-  { id:7, cat:'certs', color:'#e91e63', title:'Red Team Expert',    sub:'Certified 2024',       hex:'#1a0010', img:'gal7.png' },
-  { id:8, cat:'ops',   color:'#9b59b6', title:'OSINT Sweep',        sub:'48-hour Operation',    hex:'#0a001a', img:'gal8.png' },
-  { id:9, cat:'ctf',   color:'#ff2255', title:'Smart India Hack',   sub:'Top-10 Nationwide',    hex:'#1a0008', img:'gal9.png' },
-  { id:10,cat:'tools', color:'#00fff7', title:'Network Scanner',    sub:'Custom Nmap Wrapper',  hex:'#001a1a', img:'gal10.png' },
-  { id:11,cat:'ops',   color:'#ffcc00', title:'Social Engineering', sub:'Phishing Campaign',    hex:'#1a1400', img:'gal11.png' },
-  { id:12,cat:'certs', color:'#00ff41', title:'THM — Beginner Path',sub:'Complete',             hex:'#001a00', img:'gal12.png' }
+  { id:1, cat:'ctf',   color:'#ff2255', title:'Yukthi CTF 2.0 (TN Police)',   sub:'ID: YUK-25-PRT-YGQMQ7',        img:'yukthi.png' },
+  { id:2, cat:'certs', color:'#ffcc00', title:'THM — Jr Penetration Tester',  sub:'THM-7QKM9ZZXOY · 14 Apr 2025', img:'thm1.png' },
+  { id:3, cat:'certs', color:'#00fff7', title:'THM — Red Teaming Path',       sub:'THM-YMU9ENHFEB · 15 Sep 2025', img:'thm2.png' },
+  { id:4, cat:'certs', color:'#00ff41', title:'THM — Offensive Pentesting',   sub:'THM-MFSHBSYQNM · 23 Apr 2025', img:'thm3.png' },
+  { id:5, cat:'ops',   color:'#ff2255', title:'Red Teamer Emblem',          sub:'Adversary Simulation',         img:'badge.png' },
+  { id:6, cat:'tools', color:'#0a7eff', title:'Cyber-Demon Seal',             sub:'Purple Team Operations',       img:'badge3.png' },
+  { id:7, cat:'ctf',   color:'#ffcc00', title:'THM OWASP Security Badge',     sub:'Web App Assessment',           img:'owasp.png' },
+  { id:8, cat:'ops',   color:'#00ff41', title:'Cyber Ninja Identity',         sub:'CTF & Lab Ops',                img:'ninja.png' },
+  { id:9, cat:'tools', color:'#00fff7', title:'Dragon Circuit Watermark',     sub:'CTF Certificate Asset',        img:'dragon.png' },
+  { id:10,cat:'ops',   color:'#9b59b6', title:'Operator Avatar',              sub:'CYBERDEMON121',                img:'121.png' }
 ];
 
 function renderGallery(filter='all') {

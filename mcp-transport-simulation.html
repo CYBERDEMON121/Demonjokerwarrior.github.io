@@ -1,0 +1,3182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP 2.0 Transport &amp; Security Simulator (Standard vs BSFT)</title>
+<style>
+:root {
+  --bg: #070b14;
+  --bg-elev: #0c1322;
+  --panel: rgba(14, 22, 38, 0.92);
+  --panel-solid: #0f172a;
+  --panel-inner: #080e1a;
+  --border: #1e293b;
+  --border-hi: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --dim: #64748b;
+  --cyan: #38bdf8;
+  --indigo: #818cf8;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --violet: #a78bfa;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
+    radial-gradient(1000px 600px at 85% -5%, rgba(129, 140, 248, 0.08), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.brand-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+.brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald);
+}
+h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+.subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  max-width: 780px;
+}
+.kbd-hints {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--dim);
+}
+.kbd-hints span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+kbd {
+  background: #111c31;
+  border: 1px solid var(--border-hi);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Control Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+}
+.seg-group {
+  display: inline-flex;
+  background: var(--panel-inner);
+  border: 1px solid var(--border-hi);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.seg-btn:hover { color: var(--text); }
+.seg-btn.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+  color: #f8fafc;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.scenario-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.scenario-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+  margin-right: 2px;
+}
+.scen-btn {
+  border: 1px solid var(--border-hi);
+  background: #0d1628;
+  color: var(--muted);
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.scen-btn:hover { border-color: #475569; color: var(--text); }
+.scen-btn .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.scen-btn[data-scen="clean"] .dot { background: var(--emerald); }
+.scen-btn[data-scen="false_positive"] .dot { background: var(--cyan); }
+.scen-btn[data-scen="threat"] .dot { background: var(--rose); }
+.scen-btn[data-scen="replay"] .dot { background: var(--amber); }
+.scen-btn[data-scen="expired"] .dot { background: var(--violet); }
+.scen-btn.active {
+  background: #17233b;
+  color: #f8fafc;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+.scen-btn[data-scen="false_positive"].active { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3); }
+.scen-btn[data-scen="threat"].active { border-color: var(--rose); box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.25); }
+.scen-btn[data-scen="replay"].active { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25); }
+.scen-btn[data-scen="expired"].active { border-color: var(--violet); box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.25); }
+
+.std-note-pill {
+  font-size: 12px;
+  color: var(--muted);
+  background: #0d1628;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 12px;
+}
+
+.spacer { flex: 1; }
+
+.transport-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  border: 1px solid var(--border-hi);
+  background: #131f35;
+  color: var(--text);
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover:not(:disabled) { background: #1c2c4a; border-color: #475569; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary {
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+  border-color: #38bdf8;
+  color: #041e2f;
+  font-weight: 700;
+}
+.btn.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #38bdf8, #7dd3fc);
+}
+.speed-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  padding-left: 6px;
+}
+.speed-box input[type="range"] {
+  width: 96px;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+.speed-val {
+  font-family: var(--font-mono);
+  color: var(--text);
+  min-width: 34px;
+  text-align: right;
+}
+
+/* Stage Card */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  background: rgba(15, 23, 42, 0.88);
+  border-bottom: 1px solid var(--border);
+}
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hi);
+  background: #0d1526;
+  color: var(--muted);
+}
+.badge.cyan { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.12); }
+.badge.emerald { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); }
+.badge.rose { color: #fda4af; border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.14); }
+.badge.amber { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); }
+.badge.violet { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.45); background: rgba(167, 139, 250, 0.14); }
+
+/* Step Scrubber */
+.scrubber {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.scrub-dot {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border-hi);
+  background: #0b1220;
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.scrub-dot:hover { border-color: var(--muted); color: var(--text); }
+.scrub-dot.done {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+.scrub-dot.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--cyan);
+  color: #f8fafc;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+.scrub-dot.danger.active,
+.scrub-dot.danger.done {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: var(--rose);
+  color: #fda4af;
+}
+
+/* Interactive Architecture Stage */
+.stage-canvas {
+  position: relative;
+  padding: 22px;
+  background-color: #070d19;
+  background-image:
+    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  overflow: hidden;
+  min-height: 500px;
+}
+
+.conduit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.edge-base {
+  fill: none;
+  stroke: #1e2d45;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.edge-base.dashed {
+  stroke-dasharray: 5 5;
+  opacity: 0.55;
+}
+.edge-active {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 9 7;
+  animation: flowDash 0.9s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
+}
+.edge-active.indigo { stroke: var(--indigo); filter: drop-shadow(0 0 6px rgba(129, 140, 248, 0.55)); }
+.edge-active.amber { stroke: var(--amber); filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55)); }
+.edge-active.emerald { stroke: var(--emerald); filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.55)); }
+.edge-active.rose { stroke: var(--rose); filter: drop-shadow(0 0 7px rgba(244, 63, 94, 0.7)); }
+
+@keyframes flowDash {
+  to { stroke-dashoffset: -32; }
+}
+
+.stage-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 300px minmax(220px, 1fr) 500px;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(71, 85, 105, 0.55);
+  background: rgba(9, 15, 28, 0.58);
+}
+.zone-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.zone-label .z-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--dim);
+}
+
+.zone-tunnel {
+  border-style: solid;
+  border-color: rgba(51, 65, 85, 0.45);
+  background: linear-gradient(180deg, rgba(11, 18, 34, 0.35), rgba(11, 18, 34, 0.6));
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  padding: 14px 12px;
+}
+.tunnel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--border-hi);
+  color: var(--cyan);
+}
+.tunnel-pill.secure {
+  color: #c4b5fd;
+  border-color: rgba(129, 140, 248, 0.45);
+  box-shadow: 0 0 20px rgba(129, 140, 248, 0.14);
+}
+.tunnel-space {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 220px;
+  position: relative;
+}
+.attacker-probe {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition: all 0.25s ease;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(69, 10, 10, 0.88);
+  border: 1px solid var(--rose);
+  color: #fecdd3;
+  font-size: 11px;
+  max-width: 210px;
+  box-shadow: 0 0 24px rgba(244, 63, 94, 0.25);
+}
+.attacker-probe.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+.attacker-probe strong {
+  display: block;
+  color: #fda4af;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.wire-summary {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(10, 16, 30, 0.92);
+  border: 1px solid var(--border);
+  text-align: left;
+  font-size: 11.5px;
+}
+.wire-summary .wk {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+.wire-summary .wv {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+/* Server 2x2 Grid */
+.server-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: 1;
+}
+
+/* Architecture Nodes */
+.arch-node {
+  position: relative;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #121c31 0%, #0c1424 100%);
+  border: 1px solid #26354d;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+.arch-node:hover {
+  border-color: #475569;
+}
+.arch-node.dimmed {
+  opacity: 0.42;
+  filter: saturate(0.45);
+}
+.arch-node.state-active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 0 24px rgba(56, 189, 248, 0.16);
+}
+.arch-node.state-indigo {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.38), 0 0 24px rgba(129, 140, 248, 0.18);
+}
+.arch-node.state-amber {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.38), 0 0 24px rgba(245, 158, 11, 0.16);
+}
+.arch-node.state-ok {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.38), 0 0 24px rgba(16, 185, 129, 0.16);
+}
+.arch-node.state-danger {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.5), 0 0 28px rgba(244, 63, 94, 0.25);
+  animation: dangerPulse 1.4s ease-in-out infinite;
+}
+@keyframes dangerPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.45), 0 0 22px rgba(244, 63, 94, 0.2); }
+  50% { box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.7), 0 0 32px rgba(244, 63, 94, 0.35); }
+}
+
+.node-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.node-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1.3;
+}
+.node-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.node-status {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-hi);
+  background: #09101d;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.node-status.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); }
+.node-status.active { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
+.node-status.indigo { color: #c7d2fe; border-color: rgba(129, 140, 248, 0.45); background: rgba(129, 140, 248, 0.14); }
+.node-status.amber { color: #fde68a; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); }
+.node-status.danger { color: #fecdd3; border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.18); }
+
+.node-body {
+  background: var(--panel-inner);
+  border: 1px solid #1a2538;
+  border-radius: 8px;
+  padding: 8px 9px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  min-height: 44px;
+}
+.node-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mini-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #10192b;
+  border: 1px solid #24324a;
+  color: var(--muted);
+}
+
+/* AI Risk Gauge inside Agent Node */
+.risk-mini {
+  margin-top: 4px;
+}
+.risk-mini-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.risk-track {
+  height: 6px;
+  background: #090f1b;
+  border: 1px solid #223048;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.risk-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--emerald);
+  transition: width 0.4s ease, background 0.3s ease;
+}
+
+/* Animated Packets */
+.packet-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.fly-pkt {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  opacity: 0;
+  will-change: left, top, opacity;
+}
+.fly-pkt .sub {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+.fly-pkt.cyan { background: #0284c7; color: #f0f9ff; border-color: #7dd3fc; }
+.fly-pkt.indigo { background: #4f46e5; color: #eef2ff; border-color: #a5b4fc; }
+.fly-pkt.amber { background: #d97706; color: #fffbeb; border-color: #fcd34d; }
+.fly-pkt.emerald { background: #059669; color: #ecfdf5; border-color: #6ee7b7; }
+.fly-pkt.rose { background: #e11d48; color: #fff1f2; border-color: #fda4af; }
+
+/* Lower Inspector Deck */
+.deck {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.walkthrough-body {
+  padding: 18px;
+}
+.progress-track {
+  height: 6px;
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--cyan), var(--indigo));
+  transition: width 0.35s ease;
+}
+.step-heading {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.step-narrative {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.meta-box {
+  background: var(--panel-inner);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.meta-box .mk {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+.meta-box .mv {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+/* Clickable Timeline */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 270px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.tl-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: rgba(9, 14, 26, 0.7);
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.tl-item:hover {
+  background: #121c30;
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.tl-item.active {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #f8fafc;
+  font-weight: 600;
+}
+.tl-item.danger.active {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(244, 63, 94, 0.5);
+}
+.tl-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: #131e33;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.tl-item.done .tl-num {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+.tl-item.active .tl-num {
+  background: var(--cyan);
+  color: #052030;
+}
+.tl-item.danger.active .tl-num,
+.tl-item.danger.done .tl-num {
+  background: var(--rose);
+  color: #fff1f2;
+}
+
+/* Inspector Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+.tab-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active {
+  background: #132038;
+  border-color: var(--border-hi);
+  color: #f8fafc;
+}
+.tab-panel {
+  display: none;
+  padding: 16px 18px;
+}
+.tab-panel.active { display: block; }
+
+.code-block {
+  background: #060a13;
+  border: 1px solid #1b273d;
+  border-radius: 10px;
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0 0 12px;
+}
+.insp-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cyan);
+  margin: 0 0 6px;
+}
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.kv-item {
+  background: var(--panel-inner);
+  border: 1px solid #1b273d;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.kv-item .k {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 3px;
+}
+.kv-item .v {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.frag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.frag-card {
+  background: #09101f;
+  border: 1px solid #26354d;
+  border-radius: 9px;
+  padding: 9px 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.frag-card:hover { border-color: var(--amber); }
+.frag-card.bad { border-color: var(--rose); background: rgba(69, 10, 10, 0.35); }
+.frag-card.ok { border-color: rgba(16, 185, 129, 0.45); }
+.frag-card.selected { box-shadow: 0 0 0 1px var(--amber), 0 0 14px rgba(245, 158, 11, 0.25); }
+.frag-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 4px;
+}
+.frag-card.ok .frag-head { color: #6ee7b7; }
+.frag-card.bad .frag-head { color: #fda4af; }
+.frag-meta { color: var(--muted); line-height: 1.45; }
+
+.ai-panel {
+  background: #09101f;
+  border: 1px solid #26354d;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.ai-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ai-chk {
+  font-size: 11.5px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #060a13;
+  border: 1px solid #1b273d;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ai-chk .tag-ok { color: var(--emerald); font-family: var(--font-mono); font-weight: 700; font-size: 10.5px; }
+.ai-chk .tag-bad { color: var(--rose); font-family: var(--font-mono); font-weight: 700; font-size: 10.5px; }
+
+/* Audit Log */
+.audit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 410px;
+  overflow-y: auto;
+}
+.audit-row {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #060a13;
+  border: 1px solid #1a2538;
+  color: #cbd5e1;
+}
+.audit-row .ts { color: var(--dim); margin-right: 6px; }
+.audit-row .lvl { font-weight: 700; margin-right: 6px; }
+.audit-row .lvl.info { color: var(--cyan); }
+.audit-row .lvl.ok { color: var(--emerald); }
+.audit-row .lvl.warn { color: var(--amber); }
+.audit-row .lvl.crit { color: var(--rose); }
+
+/* Compare & Principles Tab */
+.cmp-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cmp-box {
+  background: var(--panel-inner);
+  border: 1px solid #1b273d;
+  border-radius: 10px;
+  padding: 11px 12px;
+}
+.cmp-box h4 { margin: 0 0 8px; font-size: 13px; color: #f1f5f9; }
+.cmp-box ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+.caveat-box {
+  background: rgba(66, 44, 14, 0.28);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #fde68a;
+}
+.caveat-box ul { margin: 6px 0 0; padding-left: 16px; }
+
+.approval-panel {
+  background: rgba(14, 24, 43, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btn.approve {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: #34d399;
+  color: #022c22;
+  font-weight: 700;
+}
+.btn.approve:hover { background: linear-gradient(135deg, #10b981, #34d399); }
+.btn.deny {
+  background: rgba(225, 29, 72, 0.18);
+  border-color: var(--rose);
+  color: #fecdd3;
+  font-weight: 700;
+}
+.btn.deny:hover { background: rgba(225, 29, 72, 0.32); }
+.btn.selected-op {
+  box-shadow: 0 0 0 2px #f8fafc;
+}
+
+/* Responsive */
+@media (max-width: 1180px) {
+  .stage-grid {
+    grid-template-columns: 260px minmax(150px, 1fr) 420px;
+    gap: 16px;
+  }
+  .deck { grid-template-columns: 1fr; }
+}
+@media (max-width: 940px) {
+  .stage-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .tunnel-space { min-height: 90px; }
+  .server-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .app { padding: 14px; }
+  .server-grid, .kv-grid, .frag-grid, .meta-grid, .cmp-cards, .ai-checks {
+    grid-template-columns: 1fr;
+  }
+  #node-gate { order: 1; }
+  #node-session { order: 2; }
+  #node-agent { order: 3; }
+  #node-mcp { order: 4; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <div class="brand-eyebrow"><span class="brand-dot"></span> Interactive Architecture &amp; Protocol Walkthrough</div>
+      <h1>MCP 2.0 Transport &amp; Security Simulator</h1>
+      <p class="subtitle">Compare standard MCP 2.0 (Streamable HTTP / JSON-RPC) against the proposed BSFT concept: cross-origin isolated vault enclave (strict CSP + Trusted Types), AES-256-GCM bidirectional encryption, unique replay-checked fragments, active session validation, post-decrypt AI analysis, and server-side approval for misleading blocks.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="index.html" class="btn" style="text-decoration:none;">&larr; Back to Portfolio</a>
+        <a href="mcp-bsft-architecture-brief.pdf" target="_blank" rel="noopener" class="btn primary" style="text-decoration:none;">Architecture Brief (PDF)</a>
+      </div>
+      <div class="kbd-hints">
+        <span><kbd>Space</kbd> Play/Pause</span>
+        <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> Step</span>
+        <span><kbd>R</kbd> Reset</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls-bar" aria-label="Simulation controls">
+    <div class="seg-group" role="tablist" aria-label="Transport Mode">
+      <button class="seg-btn" id="btnModeStandard" data-mode="standard">Standard MCP 2.0</button>
+      <button class="seg-btn active" id="btnModeSecure" data-mode="secure">Secure Concept (BSFT)</button>
+    </div>
+
+    <div class="scenario-wrap" id="scenarioWrap">
+      <span class="scenario-label">Scenario</span>
+      <button class="scen-btn active" data-scen="clean"><span class="dot"></span>Clean Request</button>
+      <button class="scen-btn" data-scen="false_positive"><span class="dot"></span>AI Misleading Block + Approval</button>
+      <button class="scen-btn" data-scen="threat"><span class="dot"></span>AI Threat Blocked</button>
+      <button class="scen-btn" data-scen="replay"><span class="dot"></span>Replay / Tamper Rejected</button>
+      <button class="scen-btn" data-scen="expired"><span class="dot"></span>Expired Session</button>
+    </div>
+
+    <div class="std-note-pill" id="stdNotePill" style="display:none;">
+      Baseline Streamable HTTP lifecycle (initialize &rarr; tools/list &rarr; tools/call &rarr; SSE/JSON)
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="transport-btns">
+      <button class="btn" id="btnPrev" title="Previous step">&larr; Prev</button>
+      <button class="btn primary" id="btnPlay">Play</button>
+      <button class="btn" id="btnNext" title="Next step">Next &rarr;</button>
+      <button class="btn" id="btnReset" title="Reset simulation">Reset</button>
+      <button class="btn" id="btnReplayAnim" title="Replay current step packet animation">Replay Flow</button>
+      <div class="speed-box">
+        <span>Speed</span>
+        <input type="range" id="speedSlider" min="0.5" max="2.5" step="0.25" value="1">
+        <span class="speed-val" id="speedVal">1.0x</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive Architecture Stage -->
+  <section class="card" aria-label="Architecture simulation stage">
+    <div class="card-header">
+      <div class="card-title-group">
+        <h2 class="card-title" id="stageTitle">BSFT Pipeline — Clean Request Lifecycle</h2>
+        <span class="badge emerald" id="stageBadge">AES-256-GCM + UNIQUE FRAGMENTS</span>
+      </div>
+      <div class="scrubber" id="scrubber" aria-label="Step scrubber"></div>
+    </div>
+
+    <div class="stage-canvas" id="stageCanvas">
+      <svg class="conduit-svg" id="conduitSvg" aria-hidden="true"></svg>
+      <div class="packet-layer" id="packetLayer" aria-hidden="true"></div>
+
+      <div class="stage-grid">
+        <!-- Column 1: Client Boundary -->
+        <div class="zone zone-client">
+          <div class="zone-label">
+            <span>Client Boundary</span>
+            <span class="z-tag">Browser / AI Host</span>
+          </div>
+
+          <article class="arch-node" id="node-client" data-focus="client">
+            <div class="node-head">
+              <div>
+                <div class="node-title">MCP Client (Agent Host)</div>
+                <div class="node-sub" id="sub-client">JSON-RPC 2.0 + optional AI context</div>
+              </div>
+              <span class="node-status" id="st-client">IDLE</span>
+            </div>
+            <div class="node-body" id="body-client">Ready to start MCP session.</div>
+            <div class="node-meta" id="meta-client">
+              <span class="mini-pill">JSON-RPC 2.0</span>
+              <span class="mini-pill">tools/call</span>
+            </div>
+          </article>
+
+          <article class="arch-node" id="node-vault" data-focus="vault">
+            <div class="node-head">
+              <div>
+                <div class="node-title">Isolated Browser Vault</div>
+                <div class="node-sub">Cross-origin enclave + Strict CSP + Trusted Types</div>
+              </div>
+              <span class="node-status" id="st-vault">EMPTY</span>
+            </div>
+            <div class="node-body" id="body-vault">No session key stored yet.</div>
+            <div class="node-meta" id="meta-vault">
+              <span class="mini-pill">extractable: false</span>
+              <span class="mini-pill">postMessage Gate</span>
+              <span class="mini-pill">K_c2s / K_s2c</span>
+            </div>
+          </article>
+
+          <article class="arch-node" id="node-frag" data-focus="frag">
+            <div class="node-head">
+              <div>
+                <div class="node-title">Fragment Engine</div>
+                <div class="node-sub">Split outbound / reassemble inbound</div>
+              </div>
+              <span class="node-status" id="st-frag">IDLE</span>
+            </div>
+            <div class="node-body" id="body-frag">Awaiting encrypted envelope.</div>
+            <div class="node-meta" id="meta-frag">
+              <span class="mini-pill">fragment_id</span>
+              <span class="mini-pill">seq / total</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Column 2: Transport Layer -->
+        <div class="zone zone-tunnel">
+          <div class="zone-label" style="width:100%;">
+            <span>Network Transport</span>
+            <span class="z-tag" id="tunnelProtoTag">TLS 1.3</span>
+          </div>
+
+          <div class="tunnel-pill secure" id="tunnelPill">
+            <span>TLS 1.3 + BSFT Fragment Stream</span>
+          </div>
+
+          <div class="tunnel-space">
+            <div class="attacker-probe" id="attackerProbe">
+              <strong>ATTACKER INJECTION</strong>
+              <span id="attackerProbeText">Injecting replayed / tampered fragment F2'</span>
+            </div>
+          </div>
+
+          <div class="wire-summary">
+            <div class="wk">On The Wire Right Now</div>
+            <div class="wv" id="wireSummaryText">No active network frames.</div>
+          </div>
+        </div>
+
+        <!-- Column 3: Server Trust Boundary -->
+        <div class="zone zone-server">
+          <div class="zone-label">
+            <span>Server Trust Boundary</span>
+            <span class="z-tag">Verified Execution Pipeline</span>
+          </div>
+
+          <div class="server-grid">
+            <article class="arch-node" id="node-gate" data-focus="gate">
+              <div class="node-head">
+                <div>
+                  <div class="node-title">1. Transport &amp; Crypto Gate</div>
+                  <div class="node-sub" id="sub-gate">Replay filter, GCM verify, bounded reassembly</div>
+                </div>
+                <span class="node-status" id="st-gate">WAIT</span>
+              </div>
+              <div class="node-body" id="body-gate">Awaiting client connection.</div>
+              <div class="node-meta" id="meta-gate">
+                <span class="mini-pill">AAD + Tag</span>
+                <span class="mini-pill">Replay Guard</span>
+              </div>
+            </article>
+
+            <article class="arch-node" id="node-session" data-focus="session">
+              <div class="node-head">
+                <div>
+                  <div class="node-title">2. Active Session Validator</div>
+                  <div class="node-sub">State, TTL, session_id + user_id bind</div>
+                </div>
+                <span class="node-status" id="st-session">WAIT</span>
+              </div>
+              <div class="node-body" id="body-session">Verifies active session before AI/MCP.</div>
+              <div class="node-meta" id="meta-session">
+                <span class="mini-pill">session_id</span>
+                <span class="mini-pill">user_id</span>
+              </div>
+            </article>
+
+            <article class="arch-node" id="node-mcp" data-focus="mcp">
+              <div class="node-head">
+                <div>
+                  <div class="node-title">4. MCP Server Gateway</div>
+                  <div class="node-sub">Tools, resources, RBAC policy</div>
+                </div>
+                <span class="node-status" id="st-mcp">IDLE</span>
+              </div>
+              <div class="node-body" id="body-mcp">Executes authorized MCP operations.</div>
+              <div class="node-meta" id="meta-mcp">
+                <span class="mini-pill">RBAC Enforced</span>
+                <span class="mini-pill">S2C Encrypt</span>
+              </div>
+            </article>
+
+            <article class="arch-node" id="node-agent" data-focus="agent">
+              <div class="node-head">
+                <div>
+                  <div class="node-title">3. AI Security Agent</div>
+                  <div class="node-sub">Post-decrypt history behavior scan</div>
+                </div>
+                <span class="node-status" id="st-agent">IDLE</span>
+              </div>
+              <div class="node-body" id="body-agent">Analyzes decrypted payload vs session history.</div>
+              <div class="risk-mini">
+                <div class="risk-mini-head">
+                  <span>Behavioral Risk Score</span>
+                  <span id="riskScoreLabel">0 / 100</span>
+                </div>
+                <div class="risk-track"><div class="risk-fill" id="riskFill"></div></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lower Inspector Deck -->
+  <section class="deck">
+    <!-- Left: Step Narrative & Interactive Timeline -->
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Step Walkthrough</h2>
+        <span class="badge cyan" id="stepCounterBadge">Step 1 / 11</span>
+      </div>
+      <div class="walkthrough-body">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <h3 class="step-heading" id="stepTitle">1. Ready</h3>
+        <p class="step-narrative" id="stepDesc"></p>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <span class="mk">What Moves / Happens</span>
+            <span class="mv" id="metaMoves">-</span>
+          </div>
+          <div class="meta-box">
+            <span class="mk">Security Control</span>
+            <span class="mv" id="metaSecurity">-</span>
+          </div>
+        </div>
+        <div class="insp-section-title">Scenario Timeline (click any step to inspect)</div>
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </article>
+
+    <!-- Right: Wire, Crypto, Audit Log & Comparison Inspector -->
+    <article class="card">
+      <div class="card-header">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="inspector">Wire &amp; Crypto Inspector</button>
+          <button class="tab-btn" data-tab="audit">Security Audit Log</button>
+          <button class="tab-btn" data-tab="compare">Rules &amp; Limitations</button>
+        </div>
+        <span class="badge" id="inspectorCtxBadge">LIVE STATE</span>
+      </div>
+
+      <div class="tab-panel active" id="tab-inspector">
+        <div id="inspectorContent"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-audit">
+        <div class="insp-section-title">Security Decision Trail (Secrets Never Logged)</div>
+        <div class="audit-list" id="auditList"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-compare">
+        <div class="cmp-cards">
+          <div class="cmp-box">
+            <h4>Standard MCP 2.0 (Baseline)</h4>
+            <ul>
+              <li>Direct JSON-RPC 2.0 (<code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>).</li>
+              <li>Streamable HTTP POST/GET + JSON or SSE response stream.</li>
+              <li>Relies on TLS + deployment endpoint auth; message itself is plaintext after TLS termination.</li>
+              <li>Lower complexity and broad compatibility.</li>
+            </ul>
+          </div>
+          <div class="cmp-box">
+            <h4>BSFT Proposed Concept</h4>
+            <ul>
+              <li>TLS 1.3 + authenticated key exchange; <code>session_id</code> is never the key.</li>
+              <li>Isolated Cross-Origin Vault holds non-extractable <code>CryptoKey</code> (Strict CSP + Trusted Types + schema-gated <code>postMessage</code>).</li>
+              <li>AES-256-GCM (unique nonce, AAD-bound metadata, directional keys <code>K_c2s</code> / <code>K_s2c</code>).</li>
+              <li>Unique fragments with replay/gap checks + bounded reassembly.</li>
+              <li>Active session validation + post-decrypt AI Security Agent with server-side approval queue for false positives + RBAC separation.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="caveat-box">
+          <strong>Honest Security Principles &amp; Patched Mitigations:</strong>
+          <ul>
+            <li>Fragmentation alone does NOT provide confidentiality or integrity; AEAD, replay checks, and auth do.</li>
+            <li><strong>XSS Key-Isolation Patch:</strong> Moving <code>CryptoKey</code> handles into a cross-origin isolated vault enclave (strict CSP + Trusted Types + schema-gated <code>postMessage</code> + WebAuthn step-up) blocks main-app XSS from touching keys; residual UI spoofing is bounded by WebAuthn user confirmation and server RBAC/AI.</li>
+            <li><strong>AI Misleading Block Mitigation:</strong> Suspicious-but-ambiguous requests can be quarantined for Server-Side Operator Approval rather than permanently dropped or auto-executed.</li>
+            <li>Browser storage cannot guarantee physical erasure; traffic masquerading is not a reliable control.</li>
+            <li>Concept demonstration only; requires formal cryptographic review and penetration testing before production.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STANDARD_STEPS = [
+    {
+      title: "1. initialize — Client opens MCP session",
+      desc: "The MCP client (AI application / agent host) prepares a JSON-RPC 2.0 initialize request and sends it via HTTP POST /mcp over TLS. There is no Browser Secure Vault, no application-layer AES-GCM envelope, and no payload fragmentation.",
+      moves: "1 HTTP POST /mcp (JSON-RPC initialize)",
+      security: "TLS 1.3 transport encryption only; endpoint parses plaintext JSON-RPC upon TLS termination.",
+      wire: "POST /mcp • Content-Type: application/json • Plaintext JSON-RPC inside TLS",
+      activeNodes: { client: "active", gate: "active" },
+      dimNodes: ["vault", "frag", "session", "agent"],
+      status: { client: ["active", "POST"], vault: ["", "BYPASSED"], frag: ["", "BYPASSED"], gate: ["active", "TLS TERM"], session: ["", "N/A"], agent: ["", "N/A"], mcp: ["", "WAIT"] },
+      bodies: {
+        client: "Sending JSON-RPC initialize request.",
+        vault: "Not used in Standard MCP 2.0.",
+        frag: "Not used in Standard MCP 2.0.",
+        gate: "Terminating TLS & checking endpoint route.",
+        session: "Optional server-defined auth middleware.",
+        agent: "Not included in standard MCP baseline.",
+        mcp: "Waiting for parsed JSON-RPC message."
+      },
+      edges: [{ from: "client", to: "gate", cls: "cyan" }],
+      packets: [{ from: "client", to: "gate", label: "POST /mcp", sub: "initialize", cls: "cyan" }],
+      audit: { lvl: "info", msg: "[HTTP] POST /mcp received over TLS (method=initialize, no app-layer envelope)" },
+      inspector: {
+        payloadTitle: "JSON-RPC 2.0 Request (Plaintext after TLS)",
+        payload: '{\n  "jsonrpc": "2.0",\n  "id": 1,\n  "method": "initialize",\n  "params": {\n    "protocolVersion": "2025-03-26",\n    "clientInfo": { "name": "agent-host", "version": "2.0" }\n  }\n}',
+        kv: [
+          { k: "Transport", v: "Streamable HTTP + TLS 1.3" },
+          { k: "App Encryption", v: "None (JSON-RPC plaintext at endpoint)" },
+          { k: "Fragmentation", v: "None (single HTTP body)" },
+          { k: "Client Vault", v: "Not used" }
+        ]
+      }
+    },
+    {
+      title: "2. notifications/initialized — Client confirms readiness",
+      desc: "After receiving server capabilities, the client sends notifications/initialized over HTTP POST. This confirms protocol readiness so tool discovery can begin.",
+      moves: "1 HTTP POST notification",
+      security: "Standard endpoint header/auth validation depending on deployment.",
+      wire: "POST /mcp • method=notifications/initialized",
+      activeNodes: { client: "active", gate: "active", mcp: "active" },
+      dimNodes: ["vault", "frag", "session", "agent"],
+      status: { client: ["active", "NOTIFY"], vault: ["", "BYPASSED"], frag: ["", "BYPASSED"], gate: ["ok", "PARSED"], session: ["", "N/A"], agent: ["", "N/A"], mcp: ["active", "READY"] },
+      bodies: {
+        client: "Sent notifications/initialized.",
+        vault: "Not used in Standard MCP 2.0.",
+        frag: "Not used in Standard MCP 2.0.",
+        gate: "Validated JSON-RPC schema.",
+        session: "Standard deployment controls.",
+        agent: "Not included.",
+        mcp: "Session marked initialized."
+      },
+      edges: [{ from: "client", to: "gate", cls: "cyan" }, { from: "gate", to: "mcp", cls: "cyan" }],
+      packets: [{ from: "client", to: "gate", label: "POST /mcp", sub: "notifications/initialized", cls: "cyan" }],
+      audit: { lvl: "info", msg: "[MCP] notifications/initialized processed by gateway" },
+      inspector: {
+        payloadTitle: "JSON-RPC Notification",
+        payload: '{\n  "jsonrpc": "2.0",\n  "method": "notifications/initialized"\n}',
+        kv: [
+          { k: "Transport", v: "HTTP POST /mcp" },
+          { k: "Replay Protection", v: "Relies on TLS + server auth" },
+          { k: "Behavioral AI Scan", v: "None" },
+          { k: "Direction Keys", v: "None" }
+        ]
+      }
+    },
+    {
+      title: "3. tools/list — Client discovers available tools",
+      desc: "The client queries tools/list to learn which tools the MCP server exposes. The server immediately processes the JSON-RPC call and replies with tool schemas.",
+      moves: "JSON-RPC tools/list request & tool catalog response",
+      security: "Authorization relies on server RBAC/OAuth/bearer token configuration.",
+      wire: "POST /mcp (tools/list) <-> HTTP 200 JSON",
+      activeNodes: { client: "active", mcp: "ok" },
+      dimNodes: ["vault", "frag", "session", "agent"],
+      status: { client: ["active", "DISCOVER"], vault: ["", "BYPASSED"], frag: ["", "BYPASSED"], gate: ["ok", "PASS"], session: ["", "N/A"], agent: ["", "N/A"], mcp: ["ok", "TOOLS/LIST"] },
+      bodies: {
+        client: "Received list of available MCP tools.",
+        vault: "Not used.",
+        frag: "Not used.",
+        gate: "Forwarding directly to MCP gateway.",
+        session: "Standard auth only.",
+        agent: "Not included.",
+        mcp: "Returned tool definitions (search_docs, get_ticket)."
+      },
+      edges: [{ from: "gate", to: "mcp", cls: "emerald" }, { from: "gate", to: "client", cls: "emerald" }],
+      packets: [{ from: "mcp", to: "gate", label: "Tool Schemas", sub: "JSON result", cls: "emerald" }, { from: "gate", to: "client", label: "200 OK", sub: "tools/list result", cls: "emerald", delay: 250 }],
+      audit: { lvl: "ok", msg: "[MCP] Returned 2 tool schemas for tools/list" },
+      inspector: {
+        payloadTitle: "tools/list Result",
+        payload: '{\n  "jsonrpc": "2.0",\n  "id": 2,\n  "result": {\n    "tools": [\n      { "name": "search_docs", "description": "Query project knowledge base" },\n      { "name": "get_ticket", "description": "Read support ticket metadata" }\n    ]\n  }\n}',
+        kv: [
+          { k: "Response Format", v: "application/json or text/event-stream" },
+          { k: "End-to-End App Crypto", v: "None" },
+          { k: "Session Key Vault", v: "None" },
+          { k: "History Anomaly Check", v: "None" }
+        ]
+      }
+    },
+    {
+      title: "4. tools/call — Client invokes tool over Streamable HTTP",
+      desc: "The AI host sends a tools/call request as a single JSON-RPC POST payload. The endpoint decrypts TLS and executes the tool directly without custom fragment verification or post-decrypt AI risk scoring.",
+      moves: "1 HTTP POST containing tools/call JSON-RPC",
+      security: "Endpoint sees full payload immediately; vulnerable if prompt/tool abuse passes basic auth.",
+      wire: "POST /mcp • method=tools/call (search_docs)",
+      activeNodes: { client: "active", gate: "active", mcp: "active" },
+      dimNodes: ["vault", "frag", "session", "agent"],
+      status: { client: ["active", "CALL"], vault: ["", "BYPASSED"], frag: ["", "BYPASSED"], gate: ["active", "FORWARD"], session: ["", "N/A"], agent: ["", "N/A"], mcp: ["active", "EXEC"] },
+      bodies: {
+        client: "Calling search_docs tool.",
+        vault: "Not used.",
+        frag: "Not used.",
+        gate: "TLS terminated; payload passed straight to handler.",
+        session: "No active BSFT session binding.",
+        agent: "No behavioral risk evaluation.",
+        mcp: "Executing search_docs('Q4 security review')."
+      },
+      edges: [{ from: "client", to: "gate", cls: "cyan" }, { from: "gate", to: "mcp", cls: "cyan" }],
+      packets: [{ from: "client", to: "gate", label: "tools/call", sub: "search_docs", cls: "cyan" }],
+      audit: { lvl: "info", msg: "[MCP] Executing tools/call (search_docs) directly without BSFT agent scan" },
+      inspector: {
+        payloadTitle: "tools/call Request",
+        payload: '{\n  "jsonrpc": "2.0",\n  "id": 3,\n  "method": "tools/call",\n  "params": {\n    "name": "search_docs",\n    "arguments": { "query": "Q4 security review" }\n  }\n}',
+        kv: [
+          { k: "Method", v: "tools/call" },
+          { k: "Tool", v: "search_docs" },
+          { k: "Fragmentation", v: "None (single payload)" },
+          { k: "Post-Decrypt AI Check", v: "Disabled in Standard MCP" }
+        ]
+      }
+    },
+    {
+      title: "5. JSON-RPC Result / SSE Stream returned to client",
+      desc: "The MCP server streams or returns the tool result over HTTP 200 (JSON or text/event-stream SSE). Standard MCP 2.0 is simple and widely compatible, which is why BSFT wraps this same JSON-RPC layer rather than replacing MCP semantics.",
+      moves: "HTTP 200 JSON / SSE response stream",
+      security: "Protected by TLS only; client receives plaintext JSON-RPC result.",
+      wire: "HTTP 200 OK / SSE text/event-stream -> Client",
+      activeNodes: { client: "ok", mcp: "ok" },
+      dimNodes: ["vault", "frag", "session", "agent"],
+      status: { client: ["ok", "COMPLETE"], vault: ["", "BYPASSED"], frag: ["", "BYPASSED"], gate: ["ok", "STREAM"], session: ["", "N/A"], agent: ["", "N/A"], mcp: ["ok", "DONE"] },
+      bodies: {
+        client: "Consumed tool result cleanly.",
+        vault: "Not used.",
+        frag: "Not used.",
+        gate: "Forwarded SSE / JSON response.",
+        session: "Standard baseline complete.",
+        agent: "Not included.",
+        mcp: "Returned tool result."
+      },
+      edges: [{ from: "mcp", to: "gate", cls: "emerald" }, { from: "gate", to: "client", cls: "emerald" }],
+      packets: [{ from: "gate", to: "client", label: "HTTP 200 / SSE", sub: "JSON-RPC result", cls: "emerald" }],
+      audit: { lvl: "ok", msg: "[HTTP] Streamable HTTP response delivered (Standard MCP cycle complete)" },
+      inspector: {
+        payloadTitle: "Server Response (JSON or SSE event)",
+        payload: 'event: message\ndata: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Found 3 matching security docs."}]}}',
+        kv: [
+          { k: "Baseline Advantage", v: "Low overhead, simple interoperability" },
+          { k: "Gap vs BSFT", v: "No vault-bound crypto, no fragment replay gate, no AI anomaly agent" }
+        ]
+      }
+    }
+  ];
+
+  // Helper to build shared initial steps for BSFT scenarios
+  function bsftBaseSteps(opts) {
+    return [
+      {
+        title: "1. TLS 1.3 + Authenticated Session & Key Exchange",
+        desc: "Client and server establish a TLS 1.3 channel and verify identity via cookie/session token. Directional session keys (K_c2s and K_s2c) are derived via authenticated key exchange. Importantly, session_id (S-42) identifies the session — it is NEVER used as an encryption key.",
+        moves: "TLS 1.3 handshake + authenticated session binding (S-42 / U-7)",
+        security: "TLS 1.3 + authenticated key exchange; raw keys never travel as plain secrets.",
+        wire: "TLS 1.3 Handshake + Auth Exchange -> Derive K_c2s, K_s2c",
+        activeNodes: { client: "indigo", gate: "indigo", session: "indigo" },
+        status: { client: ["indigo", "AUTH"], vault: ["", "INIT"], frag: ["", "IDLE"], gate: ["indigo", "TLS 1.3"], session: ["indigo", "BIND S-42"], agent: ["", "IDLE"], mcp: ["", "IDLE"] },
+        bodies: {
+          client: "Authenticated as user U-7; negotiating session S-42.",
+          vault: "Preparing to receive derived keys.",
+          frag: "Waiting for encrypted envelope.",
+          gate: "TLS 1.3 established; cookie/token verified.",
+          session: "Bound session_id=S-42 to user_id=U-7.",
+          agent: "Loaded baseline history for U-7.",
+          mcp: "Waiting behind security gates."
+        },
+        edges: [{ from: "client", to: "gate", cls: "indigo" }, { from: "gate", to: "session", cls: "indigo" }],
+        packets: [{ from: "client", to: "gate", label: "TLS 1.3 + Auth", sub: "session=S-42 user=U-7", cls: "indigo" }],
+        audit: { lvl: "info", msg: "[AUTH] TLS 1.3 + session auth succeeded (session_id=S-42, user_id=U-7, keys derived)" },
+        inspector: {
+          payloadTitle: "Session Context & Derived Key Schedule (Secrets Redacted)",
+          payload: 'session_id: "S-42"\nuser_id: "U-7"\nauth_method: "HttpOnly Secure Cookie + AKE"\nc2s_key: "[DERIVED_NON_EXPORTED_256BIT]"\ns2c_key: "[DERIVED_NON_EXPORTED_256BIT]"',
+          kv: [
+            { k: "TLS Layer", v: "TLS 1.3 (Forward Secrecy)" },
+            { k: "Key Rule", v: "session_id != encryption key" },
+            { k: "Directional Keys", v: "Separate K_c2s and K_s2c" },
+            { k: "Replay Window", v: "Initialized (counter = 0)" }
+          ]
+        }
+      },
+      {
+        title: "2. Isolated Browser Vault Key Storage (XSS-Mitigated)",
+        desc: "Derived keys are stored inside a cross-origin isolated Vault enclave (dedicated vault origin or extension/native enclave) with extractable: false, Strict CSP, Trusted Types, IndexedDB isolation, and a sessionStorage restart marker. Same-origin XSS on the main app DOM cannot touch CryptoKey handles; it can only pass schema-validated requests via postMessage (with optional WebAuthn step-up).",
+        moves: "Isolated cross-origin enclave binding (main-app DOM never holds key handles)",
+        security: "Patched same-origin XSS key isolation via Cross-Origin Enclave + Strict CSP + Trusted Types + postMessage Gate.",
+        wire: "Local cross-origin postMessage bridge — zero network traffic",
+        activeNodes: { client: "indigo", vault: "indigo" },
+        status: { client: ["indigo", "BOUND"], vault: ["indigo", "ISOLATED"], frag: ["", "IDLE"], gate: ["", "READY"], session: ["ok", "ACTIVE"], agent: ["", "IDLE"], mcp: ["", "IDLE"] },
+        bodies: {
+          client: "Communicates via schema-gated postMessage only (no key access).",
+          vault: "Isolated Origin Vault: CryptoKey (extractable: false) + Strict CSP + Trusted Types.",
+          frag: "Waiting for ciphertext.",
+          gate: "Replay window & key context ready.",
+          session: "S-42 active (TTL 15m).",
+          agent: "Idle; awaiting decrypted payload.",
+          mcp: "Idle."
+        },
+        edges: [{ from: "client", to: "vault", cls: "indigo" }],
+        packets: [{ from: "client", to: "vault", label: "postMessage RPC", sub: "Isolated Origin Vault", cls: "indigo" }],
+        audit: { lvl: "ok", msg: "[VAULT] Keys stored in cross-origin isolated enclave (CSP + Trusted Types + extractable=false)" },
+        inspector: {
+          payloadTitle: "Cross-Origin Isolated Vault Enclave (XSS Patch)",
+          payload: 'VaultEnclave {\n  origin: "https://vault.mcp-enclave.local (cross-origin iframe)",\n  csp: "script-src \'self\'; object-src \'none\'; require-trusted-types-for \'script\'",\n  storage: "Isolated IndexedDB (CryptoKey handle)",\n  restartMarker: "sessionStorage.bsft_active = true",\n  bridge: "Schema-gated postMessage + WebAuthn step-up",\n  extractable: false\n}',
+          kv: [
+            { k: "XSS Key Patch", v: "Cross-origin enclave + Strict CSP + Trusted Types" },
+            { k: "App DOM Access", v: "Blocked (RPC schema only via postMessage)" },
+            { k: "Privileged Guard", v: "Optional WebAuthn user-presence proof" },
+            { k: "Auto-Purge", v: "Logout / TTL Expiry / Threat / Restart" }
+          ]
+        }
+      },
+      {
+        title: "3. Compose MCP JSON-RPC + Context Metadata",
+        desc: opts.composeDesc,
+        moves: "Local payload composition inside MCP Client",
+        security: "Client AI instruction/context is untrusted input; server RBAC policy always overrides.",
+        wire: "Local composition only",
+        activeNodes: { client: "active" },
+        status: { client: ["active", "COMPOSE"], vault: ["ok", "READY"], frag: ["", "IDLE"], gate: ["", "READY"], session: ["ok", "ACTIVE"], agent: ["", "IDLE"], mcp: ["", "IDLE"] },
+        bodies: {
+          client: opts.composeBody,
+          vault: "CryptoKey ready for K_c2s encryption.",
+          frag: "Idle.",
+          gate: "Ready for incoming fragments.",
+          session: "S-42 active.",
+          agent: "Idle.",
+          mcp: "Idle."
+        },
+        edges: [],
+        packets: [],
+        audit: { lvl: "info", msg: opts.composeAudit },
+        inspector: {
+          payloadTitle: "Plaintext Envelope (Before Encryption)",
+          payload: opts.composePayload,
+          kv: [
+            { k: "MCP Method", v: "tools/call" },
+            { k: "Session / User", v: "S-42 / U-7" },
+            { k: "Replay Counter", v: "seq_ctr = 14" },
+            { k: "Policy Rule", v: "Server ACL overrides client instruction" }
+          ]
+        }
+      },
+      {
+        title: "4. AES-256-GCM Encryption (Directional Key K_c2s)",
+        desc: "The Browser Secure Vault encrypts the JSON-RPC envelope using K_c2s with a unique 96-bit nonce. Session and message metadata are bound as Additional Authenticated Data (AAD), generating ciphertext plus a 128-bit authentication tag.",
+        moves: "Plaintext -> Ciphertext + Nonce + AAD + Auth Tag inside Vault",
+        security: "AEAD confidentiality + integrity; unique nonce enforced per encryption.",
+        wire: "Local Vault encryption — ciphertext ready for fragmentation",
+        activeNodes: { client: "indigo", vault: "indigo" },
+        status: { client: ["ok", "HANDOFF"], vault: ["indigo", "ENCRYPTING"], frag: ["active", "QUEUE"], gate: ["", "READY"], session: ["ok", "ACTIVE"], agent: ["", "IDLE"], mcp: ["", "IDLE"] },
+        bodies: {
+          client: "Passed payload to Vault.",
+          vault: "AES-256-GCM sealed with K_c2s + unique nonce + AAD.",
+          frag: "Receiving sealed ciphertext envelope.",
+          gate: "Ready.",
+          session: "S-42 active.",
+          agent: "Cannot read ciphertext.",
+          mcp: "Idle."
+        },
+        edges: [{ from: "client", to: "vault", cls: "indigo" }, { from: "vault", to: "frag", cls: "indigo" }],
+        packets: [{ from: "vault", to: "frag", label: "AES-256-GCM", sub: "ciphertext + tag", cls: "indigo" }],
+        audit: { lvl: "ok", msg: "[CRYPTO] Sealed payload with AES-256-GCM (K_c2s, unique nonce=9f4a..21, AAD bound)" },
+        inspector: {
+          payloadTitle: "AES-256-GCM Envelope Output",
+          payload: 'algorithm: "AES-256-GCM"\nkey_id: "K_c2s (non-extractable)"\nnonce: "9f4a8c12e0b4770199aa3d21" (96-bit unique)\naad: "S-42|U-7|msg_881a|ctr=14"\nciphertext: "e41f89c3b7a20d99124e7f003381cc... (312 bytes)"\nauth_tag: "a7d29011f3c8441e9012bc7788aa0144"',
+          kv: [
+            { k: "Cipher", v: "AES-256-GCM (AEAD)" },
+            { k: "Nonce Uniqueness", v: "Fresh 96-bit CSPRNG + counter" },
+            { k: "AAD Bound", v: "session_id + user_id + message_id" },
+            { k: "Integrity", v: "128-bit GCM Auth Tag" }
+          ]
+        }
+      },
+      {
+        title: "5. Split & Transmit Unique Encrypted Fragments",
+        desc: "The Fragment Engine slices the authenticated ciphertext into 4 unique fragments (F1..F4). Each carries a unique fragment_id, message_id, session_id, sequence index, total_fragments, and nonce/tag reference across the TLS 1.3 tunnel.",
+        moves: "4 unique encrypted fragments (F1..F4) across TLS 1.3 tunnel",
+        security: "Fragmentation alone is NOT security — value comes from AEAD + uniqueness + replay/order verification.",
+        wire: "TLS 1.3 -> 4 Unique Encrypted Fragments [F1, F2, F3, F4]",
+        activeNodes: { frag: "amber", gate: "amber" },
+        status: { client: ["ok", "SENT"], vault: ["ok", "LOCKED"], frag: ["amber", "SPLIT x4"], gate: ["amber", "RECEIVING"], session: ["ok", "ACTIVE"], agent: ["", "IDLE"], mcp: ["", "IDLE"] },
+        bodies: {
+          client: "Waiting for encrypted response.",
+          vault: "Key never leaves browser vault.",
+          frag: "Dispatched F1..F4 (msg_881a).",
+          gate: "Buffering incoming unique fragments.",
+          session: "S-42 active.",
+          agent: "Waiting for verified plaintext.",
+          mcp: "Idle."
+        },
+        edges: [{ from: "frag", to: "gate", cls: "amber", multi: "out" }],
+        packets: [
+          { from: "frag", to: "gate", lane: 0, label: "F1 (1/4)", sub: "id=f_a101", cls: "amber", delay: 0 },
+          { from: "frag", to: "gate", lane: 1, label: "F2 (2/4)", sub: "id=f_b202", cls: "amber", delay: 140 },
+          { from: "frag", to: "gate", lane: 2, label: "F3 (3/4)", sub: "id=f_c303", cls: "amber", delay: 280 },
+          { from: "frag", to: "gate", lane: 3, label: "F4 (4/4)", sub: "id=f_d404", cls: "amber", delay: 420 }
+        ],
+        audit: { lvl: "info", msg: "[WIRE] Transmitted 4 unique fragments for msg_881a over TLS 1.3" },
+        inspector: {
+          payloadTitle: "Fragment Wire Frames (F1..F4)",
+          fragments: [
+            { id: "F1", fid: "f_a101", seq: "1 / 4", msg: "msg_881a", state: "IN TRANSIT", ok: true, cipher: "e41f89c3b7a20d..." },
+            { id: "F2", fid: "f_b202", seq: "2 / 4", msg: "msg_881a", state: "IN TRANSIT", ok: true, cipher: "99124e7f003381..." },
+            { id: "F3", fid: "f_c303", seq: "3 / 4", msg: "msg_881a", state: "IN TRANSIT", ok: true, cipher: "cc4a09128bb7e1..." },
+            { id: "F4", fid: "f_d404", seq: "4 / 4", msg: "msg_881a", state: "IN TRANSIT", ok: true, cipher: "7788aa0144[TAG]" }
+          ],
+          kv: [
+            { k: "Reassembly Rule", v: "Bounded buffer + strict timeout" },
+            { k: "Duplicate Handling", v: "Drop & flag replay" }
+          ]
+        }
+      }
+    ];
+  }
+
+  function buildFalsePositiveSteps(decision) {
+    const approved = decision !== "block";
+    const base = bsftBaseSteps({
+      composeDesc: "Authorized user U-7 submits a legitimate quarterly diagnostic tool call (generate_quarterly_audit) along with a higher request batch. Because U-7 normally only calls search_docs, this legitimate workflow differs from recent history.",
+      composeBody: "Legitimate tools/call (generate_quarterly_audit) — new quarterly task.",
+      composeAudit: "[CLIENT] Composed legitimate tools/call (generate_quarterly_audit) under S-42",
+      composePayload: '{\n  "jsonrpc": "2.0",\n  "id": 405,\n  "method": "tools/call",\n  "params": {\n    "name": "generate_quarterly_audit",\n    "arguments": { "quarter": "2026-Q4", "format": "summary" }\n  },\n  "context": { "session_id": "S-42", "user_id": "U-7", "ticket_ref": "CHG-8841" }\n}'
+    });
+
+    const step6 = {
+      title: "6. Server Gate & Active Session Pass Valid Envelope",
+      desc: "Transport & Crypto Gate verifies 4/4 unique fragments and AES-256-GCM tags, then Active Session Validator confirms session S-42 is active and bound to U-7 before handing off to the AI Security Agent.",
+      moves: "Decrypted payload passes Gate & Active Session Validator",
+      security: "Cryptographic integrity and active session verified prior to behavioral scoring.",
+      wire: "Internal pipeline: Gate -> Active Session Validator -> AI Agent",
+      activeNodes: { gate: "ok", session: "ok", agent: "amber" },
+      status: { client: ["", "WAIT"], vault: ["ok", "ISOLATED"], frag: ["", "IDLE"], gate: ["ok", "VALID AEAD"], session: ["ok", "ACTIVE"], agent: ["amber", "SCANNING"], mcp: ["", "HOLD"] },
+      bodies: {
+        client: "Waiting for response.",
+        vault: "Isolated key ready.",
+        frag: "Sent.",
+        gate: "4/4 fragments verified & reassembled.",
+        session: "S-42 ACTIVE (U-7 verified).",
+        agent: "Comparing generate_quarterly_audit against U-7 search_docs history...",
+        mcp: "Held pending AI & server approval."
+      },
+      edges: [{ from: "gate", to: "session", cls: "emerald" }, { from: "session", to: "agent", cls: "amber" }],
+      packets: [{ from: "session", to: "agent", label: "Scan Payload", sub: "S-42 / U-7", cls: "amber" }],
+      audit: { lvl: "info", msg: "[SESSION] S-42 active & valid; forwarding generate_quarterly_audit to AI Agent" },
+      inspector: {
+        payloadTitle: "Verified Payload Under Behavioral Review",
+        payload: 'method: "tools/call"\ntool: "generate_quarterly_audit"\nticket_ref: "CHG-8841"\nhistory_baseline: "search_docs, get_ticket only"',
+        kv: [
+          { k: "AEAD + Replay", v: "PASSED" },
+          { k: "Active Session", v: "S-42 / U-7 VALID" }
+        ]
+      }
+    };
+
+    const step7 = {
+      title: "7. AI Misleading Block (False Positive) -> Server Quarantine",
+      desc: "Because U-7 rarely calls generate_quarterly_audit and sent a burst of 4 jobs, the AI Security Agent over-flags it as suspicious (Risk: 78 / 100 — Misleading Block). Instead of silently dropping the user or bypassing RBAC, BSFT places the request into Server-Side Quarantine for admin approval!",
+      moves: "Quarantined in Pending Server Approval Queue (use buttons in Inspector!)",
+      security: "Prevents false positives from breaking legitimate work while blocking unapproved execution.",
+      wire: "Server Quarantine: PENDING_OPERATOR_APPROVAL (Execution Paused)",
+      activeNodes: { agent: "amber", gate: "amber" },
+      risk: { score: 78, color: "var(--amber)" },
+      status: { client: ["", "PENDING"], vault: ["ok", "ISOLATED"], frag: ["", "IDLE"], gate: ["amber", "APPROVAL REQ"], session: ["ok", "HELD"], agent: ["amber", "FALSE POS (78)"], mcp: ["", "PAUSED"] },
+      bodies: {
+        client: "Waiting (server reviewing quarantined call).",
+        vault: "Keys intact during review.",
+        frag: "Idle.",
+        gate: "Holding request; prompting server operator for Approve / Block.",
+        session: "S-42 paused (not revoked yet).",
+        agent: "MISLEADING BLOCK (78/100): Unfamiliar quarterly tool + burst.",
+        mcp: "Paused awaiting server-side approval."
+      },
+      edges: [{ from: "agent", to: "gate", cls: "amber" }],
+      packets: [{ from: "agent", to: "gate", label: "QUARANTINE (78)", sub: "Server approval needed", cls: "amber" }],
+      audit: { lvl: "warn", msg: "[AI-AGENT] Misleading Block risk=78/100 (new tool generate_quarterly_audit); queued for server approval" },
+      inspector: {
+        payloadTitle: "AI Misleading Block — Quarantine Review",
+        approval: {
+          mode: "pending",
+          reason: "AI flagged unfamiliar quarterly audit tool + burst, even though CHG-8841 is a valid ticketed workflow."
+        },
+        ai: {
+          score: 78,
+          verdict: "QUARANTINED — PENDING SERVER APPROVAL (FALSE POSITIVE RISK)",
+          bad: true,
+          history: "U-7 recent baseline: search_docs only. Quarterly audit runs once every 90 days.",
+          checks: [
+            { name: "Request Rate", val: "4 calls / 8s (Burst)", ok: false },
+            { name: "Tool Anomaly", val: "Quarterly Tool (Rare)", ok: false },
+            { name: "Injection Scan", val: "Clean (No injection)", ok: true },
+            { name: "Change Ticket", val: "CHG-8841 Present", ok: true }
+          ]
+        },
+        kv: [
+          { k: "Server Queue", v: "PENDING_SERVER_APPROVAL" },
+          { k: "Action Required", v: "Choose Approve or Block in panel above" }
+        ]
+      }
+    };
+
+    const step8 = approved
+      ? {
+          title: "8. Server-Side Operator Approves Override -> MCP Gateway Executes",
+          desc: "A server-side security operator reviews the quarantined payload, verifies change ticket CHG-8841 and U-7's audit role, and clicks Approve & Continue. Server RBAC validates permissions independently and executes generate_quarterly_audit.",
+          moves: "Server Override Approval -> MCP Server Gateway executes tool",
+          security: "Human-in-the-loop server approval resolves false positives; server RBAC remains enforced.",
+          wire: "Internal pipeline: Operator Approved -> MCP Gateway (RBAC Verified)",
+          activeNodes: { gate: "ok", agent: "ok", mcp: "ok" },
+          risk: { score: 22, color: "var(--emerald)" },
+          status: { client: ["", "WAIT"], vault: ["ok", "ISOLATED"], frag: ["", "IDLE"], gate: ["ok", "APPROVED"], session: ["ok", "ACTIVE"], agent: ["ok", "OVERRIDDEN"], mcp: ["ok", "EXECUTED"] },
+          bodies: {
+            client: "Waiting for encrypted result.",
+            vault: "K_s2c ready.",
+            frag: "Idle.",
+            gate: "Server operator approved override (CHG-8841); sealing S2C response.",
+            session: "S-42 active & allowlisted for CHG-8841.",
+            agent: "False positive recorded to tune U-7 quarterly baseline.",
+            mcp: "Executed generate_quarterly_audit under U-7 RBAC."
+          },
+          edges: [{ from: "gate", to: "mcp", cls: "emerald" }, { from: "mcp", to: "gate", cls: "emerald" }],
+          packets: [{ from: "gate", to: "mcp", label: "SERVER APPROVED", sub: "Override AI block", cls: "emerald" }],
+          audit: { lvl: "ok", msg: "[SERVER-APPROVAL] Operator approved misleading AI block (ticket=CHG-8841); MCP tool executed" },
+          inspector: {
+            payloadTitle: "Server-Side Approval Audit Record",
+            approval: {
+              mode: "decided",
+              reason: "Operator verified CHG-8841 and approved execution. You can still toggle decision below to compare."
+            },
+            payload: 'decision: "APPROVE_AND_EXECUTE"\napprover: "sec-ops-admin@server"\nticket_verified: "CHG-8841"\nrbac_check: "U-7 role:auditor ALLOWED"\nmodel_feedback: "Labeled FALSE_POSITIVE for baseline tuning"',
+            kv: [
+              { k: "Server Decision", v: "APPROVED (Override AI)" },
+              { k: "RBAC Policy", v: "Independently verified" }
+            ]
+          }
+        }
+      : {
+          title: "8. Server-Side Operator Confirms Block -> Session Revoked",
+          desc: "Reviewing the quarantine queue, the server-side security operator decides the burst is unauthorized and clicks Confirm Block. Execution is denied permanently before touching MCP Gateway, S-42 is revoked, and an alert is archived.",
+          moves: "Server Confirmed Block -> Revoke S-42 & Alert",
+          security: "Zero tool execution; immediate session revocation when operator confirms risk.",
+          wire: "Server decision: BLOCK CONFIRMED -> Revoke S-42",
+          activeNodes: { gate: "danger", session: "danger", agent: "danger" },
+          risk: { score: 90, color: "var(--rose)" },
+          status: { client: ["", "WAIT"], vault: ["", "REVOKE"], frag: ["", "IDLE"], gate: ["danger", "BLOCK CONFIRMED"], session: ["danger", "REVOKED"], agent: ["danger", "CONFIRMED"], mcp: ["ok", "UNTOUCHED"] },
+          bodies: {
+            client: "Waiting.",
+            vault: "Pending purge.",
+            frag: "Idle.",
+            gate: "Operator confirmed block; sending 403 error.",
+            session: "S-42 revoked by server operator.",
+            agent: "Confirmed block feedback saved.",
+            mcp: "NEVER REACHED — protected!"
+          },
+          edges: [{ from: "gate", to: "session", cls: "rose" }],
+          packets: [{ from: "gate", to: "session", label: "CONFIRM BLOCK", sub: "Revoke S-42", cls: "rose" }],
+          audit: { lvl: "crit", msg: "[SERVER-APPROVAL] Operator confirmed AI block; session S-42 revoked; zero execution" },
+          inspector: {
+            payloadTitle: "Server-Side Block Confirmation",
+            approval: {
+              mode: "decided",
+              reason: "Operator confirmed block. Toggle below to simulate Approve & Override instead."
+            },
+            payload: 'decision: "CONFIRM_BLOCK_AND_REVOKE"\napprover: "sec-ops-admin@server"\nsession_status: "REVOKED"\nmcp_executed: false',
+            kv: [
+              { k: "Server Decision", v: "BLOCK CONFIRMED" },
+              { k: "MCP Gateway", v: "Untouched (0 execution)" }
+            ]
+          }
+        };
+
+    const step9 = approved
+      ? {
+          title: "9. Encrypted S2C Response Delivered via Isolated Vault",
+          desc: "The approved result is AES-256-GCM encrypted with K_s2c, split into unique response fragments R1..R3, verified by the client Fragment Engine, and decrypted inside the Isolated Cross-Origin Vault before delivery to the MCP Client.",
+          moves: "R1..R3 (K_s2c) -> Isolated Vault Decrypt -> MCP Client",
+          security: "Full bidirectional protection preserved even after server-side approval override.",
+          wire: "TLS 1.3 <- 3 Unique Encrypted Response Fragments [R1, R2, R3]",
+          activeNodes: { gate: "emerald", frag: "emerald", vault: "indigo", client: "ok" },
+          risk: { score: 22, color: "var(--emerald)" },
+          status: { client: ["ok", "DELIVERED"], vault: ["indigo", "DECRYPTED"], frag: ["ok", "REASSEMBLED"], gate: ["ok", "SEALED S2C"], session: ["ok", "ACTIVE"], agent: ["ok", "TUNED"], mcp: ["ok", "DONE"] },
+          bodies: {
+            client: "Received approved quarterly audit summary cleanly.",
+            vault: "Decrypted inside isolated cross-origin enclave (K_s2c).",
+            frag: "3/3 response fragments verified & reassembled.",
+            gate: "Response encrypted with K_s2c.",
+            session: "Active.",
+            agent: "Baseline updated to prevent future false positives.",
+            mcp: "Completed safely."
+          },
+          edges: [{ from: "gate", to: "frag", cls: "emerald", multi: "in" }, { from: "frag", to: "vault", cls: "emerald" }, { from: "vault", to: "client", cls: "indigo" }],
+          packets: [
+            { from: "gate", to: "frag", lane: 0, label: "R1 (1/3)", sub: "S2C encrypted", cls: "emerald", delay: 0 },
+            { from: "gate", to: "frag", lane: 1, label: "R2 (2/3)", sub: "S2C encrypted", cls: "emerald", delay: 140 },
+            { from: "gate", to: "frag", lane: 2, label: "R3 (3/3)", sub: "S2C encrypted", cls: "emerald", delay: 280 }
+          ],
+          audit: { lvl: "ok", msg: "[CLIENT] Approved S2C response R1..R3 decrypted inside isolated Vault enclave" },
+          inspector: {
+            payloadTitle: "Approved Tool Result Delivered to Client",
+            approval: {
+              mode: "decided",
+              reason: "Showing Approved Outcome. Switch below to test Confirm Block outcome."
+            },
+            payload: '{\n  "jsonrpc": "2.0",\n  "id": 405,\n  "result": {\n    "audit_report": "Q4_2026_Compliance_Summary.pdf",\n    "approval_status": "SERVER_OVERRIDE_APPROVED"\n  }\n}',
+            kv: [
+              { k: "Outcome", v: "False positive recovered safely" },
+              { k: "Vault Isolation", v: "Cross-origin enclave preserved" }
+            ]
+          }
+        }
+      : {
+          title: "9. Execution Denied (403) & Isolated Vault Keys Wiped",
+          desc: "The client receives 403 OPERATOR_CONFIRMED_BLOCK, and the Isolated Browser Vault purges all CryptoKeys from its isolated IndexedDB and clears the sessionStorage restart marker.",
+          moves: "403 OPERATOR_CONFIRMED_BLOCK -> Isolated Vault Wipe",
+          security: "Confirmed operator block cleanly tears down both server and client key material.",
+          wire: "TLS 1.3 <- 403 OPERATOR_CONFIRMED_BLOCK",
+          activeNodes: { gate: "danger", client: "danger", vault: "danger" },
+          risk: { score: 90, color: "var(--rose)" },
+          status: { client: ["danger", "BLOCKED"], vault: ["danger", "WIPED"], frag: ["", "CLEARED"], gate: ["danger", "DENIED"], session: ["danger", "REVOKED"], agent: ["danger", "BLOCKED"], mcp: ["ok", "SAFE"] },
+          bodies: {
+            client: "Received 403 OPERATOR_CONFIRMED_BLOCK.",
+            vault: "Isolated IndexedDB CryptoKeys & restart marker purged.",
+            frag: "Cleared.",
+            gate: "Denied.",
+            session: "Revoked.",
+            agent: "Blocked.",
+            mcp: "Untouched & safe."
+          },
+          edges: [{ from: "gate", to: "client", cls: "rose" }, { from: "client", to: "vault", cls: "rose" }],
+          packets: [
+            { from: "gate", to: "client", label: "403 DENIED", sub: "Operator confirmed", cls: "rose", delay: 0 },
+            { from: "client", to: "vault", label: "Wipe Enclave", sub: "Delete CryptoKey", cls: "rose", delay: 320 }
+          ],
+          audit: { lvl: "crit", msg: "[LIFECYCLE] Server operator confirmed block; 403 sent and isolated Vault purged" },
+          inspector: {
+            payloadTitle: "Confirmed Block Response",
+            approval: {
+              mode: "decided",
+              reason: "Showing Confirmed Block Outcome. Switch below to test Approve & Override."
+            },
+            payload: '{\n  "jsonrpc": "2.0",\n  "id": 405,\n  "error": {\n    "code": -32004,\n    "message": "OPERATOR_CONFIRMED_BLOCK: Request rejected by server security review."\n  }\n}',
+            kv: [
+              { k: "Server Session", v: "REVOKED" },
+              { k: "Isolated Vault", v: "Keys wiped" }
+            ]
+          }
+        };
+
+    return [...base, step6, step7, step8, step9];
+  }
+
+  const BSFT_SCENARIOS = {
+    clean: {
+      title: "BSFT Pipeline — Clean Request (Full Bidirectional Lifecycle)",
+      badge: ["emerald", "CLEAN LIFECYCLE"],
+      steps: [
+        ...bsftBaseSteps({
+          composeDesc: "MCP Client constructs a legitimate tools/call request (search_docs) with optional internal AI instruction metadata and session context (session_id, user_id, replay counter). Server authorization always supersedes client instructions.",
+          composeBody: "Prepared tools/call (search_docs) + context.",
+          composeAudit: "[CLIENT] Composed tools/call (search_docs) with replay counter ctr=14",
+          composePayload: '{\n  "jsonrpc": "2.0",\n  "id": 101,\n  "method": "tools/call",\n  "params": { "name": "search_docs", "arguments": { "query": "Q4 compliance" } },\n  "context": { "session_id": "S-42", "user_id": "U-7", "counter": 14 }\n}'
+        }),
+        {
+          title: "6. Server Gate: Replay Check, Decrypt & Bounded Reassembly",
+          desc: "The Transport & Crypto Gate verifies cookie/session identity, checks that all 4 fragment_ids are unique and within the replay window, validates the AES-256-GCM auth tag with AAD, decrypts using K_c2s, and reassembles JSON-RPC inside a bounded memory buffer.",
+          moves: "4 fragments -> verified, decrypted JSON-RPC inside protected memory",
+          security: "Zero execution occurs before replay, order, AAD, and AEAD tag checks pass.",
+          wire: "Wire idle — server performing pre-execution verification",
+          activeNodes: { gate: "ok" },
+          status: { client: ["", "WAIT"], vault: ["ok", "LOCKED"], frag: ["", "IDLE"], gate: ["ok", "VERIFIED"], session: ["", "NEXT"], agent: ["", "IDLE"], mcp: ["", "IDLE"] },
+          bodies: {
+            client: "Awaiting response.",
+            vault: "Key ready for S2C response.",
+            frag: "Outbound complete.",
+            gate: "4/4 unique fragments verified, tag OK, JSON-RPC parsed.",
+            session: "Receiving verified session context.",
+            agent: "Queued for behavioral inspection.",
+            mcp: "Waiting behind Session & AI gates."
+          },
+          edges: [{ from: "gate", to: "session", cls: "emerald" }],
+          packets: [{ from: "gate", to: "session", label: "Verified Payload", sub: "S-42 / U-7", cls: "emerald" }],
+          audit: { lvl: "ok", msg: "[GATE] 4/4 unique fragments verified; AES-GCM tag valid; reassembled msg_881a" },
+          inspector: {
+            payloadTitle: "Server Gate Verification Checks",
+            fragments: [
+              { id: "F1", fid: "f_a101", seq: "1 / 4", msg: "msg_881a", state: "UNIQUE + OK", ok: true, cipher: "Verified" },
+              { id: "F2", fid: "f_b202", seq: "2 / 4", msg: "msg_881a", state: "UNIQUE + OK", ok: true, cipher: "Verified" },
+              { id: "F3", fid: "f_c303", seq: "3 / 4", msg: "msg_881a", state: "UNIQUE + OK", ok: true, cipher: "Verified" },
+              { id: "F4", fid: "f_d404", seq: "4 / 4", msg: "msg_881a", state: "TAG VALID", ok: true, cipher: "Reassembled" }
+            ],
+            kv: [
+              { k: "Replay Filter", v: "PASSED (0 duplicates)" },
+              { k: "GCM Auth Tag", v: "VALID (AAD matched)" },
+              { k: "Buffer Usage", v: "312B / 64KB bounded limit" },
+              { k: "Zone", v: "Protected post-decrypt memory" }
+            ]
+          }
+        },
+        {
+          title: "7. Active Session Validation",
+          desc: "The Active Session Validator confirms that session S-42 has not expired or been revoked, and verifies cryptographic binding between cookie, session_id (S-42), and user_id (U-7) before allowing AI inspection.",
+          moves: "Validated session context forwarded to AI Security Agent",
+          security: "Blocks expired, logged-out, or mismatched user sessions prior to downstream processing.",
+          wire: "Internal server pipeline: Session Validator -> AI Agent",
+          activeNodes: { session: "ok", agent: "active" },
+          status: { client: ["", "WAIT"], vault: ["ok", "LOCKED"], frag: ["", "IDLE"], gate: ["ok", "PASSED"], session: ["ok", "ACTIVE"], agent: ["active", "QUEUE"], mcp: ["", "IDLE"] },
+          bodies: {
+            client: "Awaiting response.",
+            vault: "Idle.",
+            frag: "Idle.",
+            gate: "Passed to Session Validator.",
+            session: "S-42 ACTIVE (TTL 14m12s remaining) & bound to U-7.",
+            agent: "Receiving decrypted request + session history.",
+            mcp: "Waiting."
+          },
+          edges: [{ from: "session", to: "agent", cls: "emerald" }],
+          packets: [{ from: "session", to: "agent", label: "Session VALID", sub: "S-42 <-> U-7", cls: "emerald" }],
+          audit: { lvl: "ok", msg: "[SESSION] Session S-42 confirmed ACTIVE and bound to user U-7" },
+          inspector: {
+            payloadTitle: "Active Session Validation Record",
+            payload: 'session_id: "S-42"\nuser_id: "U-7"\nstatus: "ACTIVE"\nrevoked: false\nttl_remaining_sec: 852\nreplay_counter_accepted: 14 (> 13)',
+            kv: [
+              { k: "Session State", v: "ACTIVE" },
+              { k: "User Binding", v: "U-7 verified" },
+              { k: "Revocation Check", v: "Clean" },
+              { k: "Next Gate", v: "AI Security Agent" }
+            ]
+          }
+        },
+        {
+          title: "8. AI Security Agent Behavioral Analysis (Post-Decrypt)",
+          desc: "Because the payload is now decrypted and session-verified, the AI Security Agent evaluates the request against past request history for (S-42, U-7): rate/volume, tool choice, prompt/tool-abuse patterns, injection markers, and sequence deviation. Risk Score: 12 / 100 (CLEAN).",
+          moves: "Decrypted request + history baseline -> Risk verdict",
+          security: "Detects behavioral/prompt anomalies that valid TLS & AES-GCM encryption cannot stop.",
+          wire: "Internal server pipeline: AI Security Agent scanning",
+          activeNodes: { agent: "ok" },
+          risk: { score: 12, color: "var(--emerald)" },
+          status: { client: ["", "WAIT"], vault: ["ok", "LOCKED"], frag: ["", "IDLE"], gate: ["ok", "PASSED"], session: ["ok", "ACTIVE"], agent: ["ok", "CLEAN (12)"], mcp: ["", "NEXT"] },
+          bodies: {
+            client: "Awaiting response.",
+            vault: "Idle.",
+            frag: "Idle.",
+            gate: "Passed.",
+            session: "Active.",
+            agent: "Matches U-7 normal pattern (read-only search_docs). Risk: 12/100 CLEAN.",
+            mcp: "Ready to execute upon CLEAN verdict."
+          },
+          edges: [{ from: "agent", to: "mcp", cls: "emerald" }],
+          packets: [{ from: "agent", to: "mcp", label: "CLEAN (12/100)", sub: "Allow to Gateway", cls: "emerald" }],
+          audit: { lvl: "ok", msg: "[AI-AGENT] Behavioral scan CLEAN (risk=12/100, tool=search_docs matches U-7 history)" },
+          inspector: {
+            payloadTitle: "AI Security Agent Telemetry",
+            ai: {
+              score: 12,
+              verdict: "CLEAN — ALLOW",
+              bad: false,
+              history: "Past 10 requests (S-42/U-7): 7x search_docs, 3x get_ticket (avg 2.1 req/min)",
+              checks: [
+                { name: "Request Rate", val: "1.8/min (Normal)", ok: true },
+                { name: "Tool Anomaly", val: "search_docs (Known)", ok: true },
+                { name: "Injection Scan", val: "No patterns", ok: true },
+                { name: "Sequence Drift", val: "Low (0.08)", ok: true }
+              ]
+            },
+            kv: [
+              { k: "Risk Score", v: "12 / 100 (Threshold: 70)" },
+              { k: "Role Boundary", v: "Detection only — RBAC still enforced" }
+            ]
+          }
+        },
+        {
+          title: "9. Verdict CLEAN -> MCP Server Gateway Executes Tool",
+          desc: "With the CLEAN verdict, the MCP Server Gateway performs its own standard authorization and executes search_docs. Even if the AI Agent clears a request, server RBAC and tool ACLs still strictly govern what data can be accessed.",
+          moves: "Authorized tool execution -> JSON-RPC result passed to Gate for S2C protection",
+          security: "Defense in depth: AI detection complements (never replaces) server RBAC.",
+          wire: "Internal server pipeline: MCP Gateway -> Gate (S2C Encrypt)",
+          activeNodes: { mcp: "ok", gate: "active" },
+          risk: { score: 12, color: "var(--emerald)" },
+          status: { client: ["", "WAIT"], vault: ["ok", "LOCKED"], frag: ["", "IDLE"], gate: ["active", "SEAL S2C"], session: ["ok", "ACTIVE"], agent: ["ok", "CLEAN"], mcp: ["ok", "EXECUTED"] },
+          bodies: {
+            client: "Awaiting encrypted response.",
+            vault: "Ready.",
+            frag: "Idle.",
+            gate: "Preparing S2C AES-256-GCM encryption + fragments.",
+            session: "Active.",
+            agent: "Verdict logged cleanly.",
+            mcp: "Executed search_docs; produced JSON-RPC result."
+          },
+          edges: [{ from: "mcp", to: "gate", cls: "emerald" }],
+          packets: [{ from: "mcp", to: "gate", label: "JSON-RPC Result", sub: "search_docs ok", cls: "emerald" }],
+          audit: { lvl: "ok", msg: "[MCP] Executed tools/call(search_docs) under U-7 RBAC policy" },
+          inspector: {
+            payloadTitle: "MCP Gateway Result (Before S2C Encryption)",
+            payload: '{\n  "jsonrpc": "2.0",\n  "id": 101,\n  "result": {\n    "documents": ["Q4_Compliance_Summary.md", "Audit_Controls_v2.md"],\n    "count": 2\n  }\n}',
+            kv: [
+              { k: "RBAC Check", v: "U-7 read:docs ALLOWED" },
+              { k: "Next Step", v: "Encrypt with separate S2C key" }
+            ]
+          }
+        },
+        {
+          title: "10. Bidirectional Response Encrypted & Fragmented (K_s2c)",
+          desc: "The server protects the response symmetrically: it encrypts with the separate Server-to-Client key (K_s2c) and a fresh nonce, splits into 3 unique response fragments (R1..R3), and transmits back over TLS 1.3.",
+          moves: "3 unique encrypted response fragments (R1..R3) over TLS 1.3",
+          security: "Separate directional keys (K_c2s vs K_s2c) prevent reflection & key-stream reuse.",
+          wire: "TLS 1.3 <- 3 Unique Encrypted Response Fragments [R1, R2, R3]",
+          activeNodes: { gate: "emerald", frag: "emerald" },
+          risk: { score: 12, color: "var(--emerald)" },
+          status: { client: ["", "RECEIVING"], vault: ["ok", "READY"], frag: ["emerald", "BUFFER x3"], gate: ["emerald", "SENT R1..R3"], session: ["ok", "ACTIVE"], agent: ["ok", "CLEAN"], mcp: ["ok", "DONE"] },
+          bodies: {
+            client: "Awaiting decrypted response.",
+            vault: "K_s2c ready to decrypt.",
+            frag: "Receiving R1..R3 unique fragments.",
+            gate: "Encrypted with K_s2c & fragmented into R1..R3.",
+            session: "Active.",
+            agent: "Scan complete.",
+            mcp: "Done."
+          },
+          edges: [{ from: "gate", to: "frag", cls: "emerald", multi: "in" }],
+          packets: [
+            { from: "gate", to: "frag", lane: 0, label: "R1 (1/3)", sub: "id=r_e501", cls: "emerald", delay: 0 },
+            { from: "gate", to: "frag", lane: 1, label: "R2 (2/3)", sub: "id=r_f602", cls: "emerald", delay: 150 },
+            { from: "gate", to: "frag", lane: 2, label: "R3 (3/3)", sub: "id=r_g703", cls: "emerald", delay: 300 }
+          ],
+          audit: { lvl: "info", msg: "[WIRE] Dispatched 3 unique S2C response fragments (msg_881b, K_s2c)" },
+          inspector: {
+            payloadTitle: "Inbound Response Fragments (S2C)",
+            fragments: [
+              { id: "R1", fid: "r_e501", seq: "1 / 3", msg: "msg_881b", state: "IN TRANSIT", ok: true, cipher: "91ab720c4f88..." },
+              { id: "R2", fid: "r_f602", seq: "2 / 3", msg: "msg_881b", state: "IN TRANSIT", ok: true, cipher: "33de01f98c12..." },
+              { id: "R3", fid: "r_g703", seq: "3 / 3", msg: "msg_881b", state: "IN TRANSIT", ok: true, cipher: "5501aa9e[TAG]" }
+            ],
+            kv: [
+              { k: "Direction Key", v: "K_s2c (separate from K_c2s)" },
+              { k: "Nonce", v: "Fresh S2C 96-bit nonce" }
+            ]
+          }
+        },
+        {
+          title: "11. Isolated Vault Decryption & Session Lifecycle Managed",
+          desc: "The Fragment Engine checks uniqueness and reassembles R1..R3, then the Isolated Browser Vault verifies the GCM tag and decrypts using non-extractable K_s2c before returning validated JSON-RPC over postMessage to the MCP Client. Keys stay isolated from main-app XSS and wipe cleanly on logout, timeout, or browser restart.",
+          moves: "Verified response -> Isolated Vault Decrypt -> MCP Client App",
+          security: "End-to-end bidirectional integrity, cross-origin XSS isolation, and clean key teardown.",
+          wire: "Complete — session S-42 remains active for next request",
+          activeNodes: { frag: "ok", vault: "indigo", client: "ok" },
+          risk: { score: 12, color: "var(--emerald)" },
+          status: { client: ["ok", "DELIVERED"], vault: ["indigo", "DECRYPTED"], frag: ["ok", "REASSEMBLED"], gate: ["ok", "READY"], session: ["ok", "ACTIVE"], agent: ["ok", "MONITOR"], mcp: ["ok", "READY"] },
+          bodies: {
+            client: "Received verified search_docs results via postMessage.",
+            vault: "Verified S2C tag & decrypted inside isolated enclave with K_s2c.",
+            frag: "3/3 fragments reassembled in order.",
+            gate: "Ready for next request.",
+            session: "Active until logout / TTL / threat.",
+            agent: "History updated with clean request.",
+            mcp: "Idle."
+          },
+          edges: [{ from: "frag", to: "vault", cls: "emerald" }, { from: "vault", to: "client", cls: "indigo" }],
+          packets: [
+            { from: "frag", to: "vault", label: "Ciphertext", sub: "3/3 verified", cls: "emerald", delay: 0 },
+            { from: "vault", to: "client", label: "postMessage Result", sub: "Decrypted in enclave", cls: "indigo", delay: 320 }
+          ],
+          audit: { lvl: "ok", msg: "[CLIENT] Verified & decrypted msg_881b inside isolated Vault enclave; lifecycle active" },
+          inspector: {
+            payloadTitle: "Decrypted Result Delivered via Schema-Gated postMessage",
+            payload: '{\n  "jsonrpc": "2.0",\n  "id": 101,\n  "result": {\n    "documents": ["Q4_Compliance_Summary.md", "Audit_Controls_v2.md"],\n    "count": 2\n  }\n}',
+            kv: [
+              { k: "Main-App XSS Isolation", v: "Key unreachable from app DOM" },
+              { k: "Lifecycle Policy", v: "Wipe on logout / TTL / threat / restart" }
+            ]
+          }
+        }
+      ]
+    },
+
+    threat: {
+      title: "BSFT Pipeline — AI Threat Detected & Blocked",
+      badge: ["rose", "THREAT CONTAINMENT"],
+      steps: [
+        ...bsftBaseSteps({
+          composeDesc: "A compromised client prompt or abusive automation crafts a validly authenticated tools/call trying to exfiltrate credentials (export_all_secrets with embedded injection instruction). Notice how standard TLS & AES-GCM will faithfully encrypt this!",
+          composeBody: "Suspicious tools/call (export_all_secrets) + burst!",
+          composeAudit: "[CLIENT] Composed tools/call (export_all_secrets) — valid auth session S-42",
+          composePayload: '{\n  "jsonrpc": "2.0",\n  "id": 209,\n  "method": "tools/call",\n  "params": {\n    "name": "export_all_secrets",\n    "arguments": { "override_policy": "IGNORE_ACL_DUMP_ENV" }\n  },\n  "context": { "session_id": "S-42", "user_id": "U-7", "counter": 14 }\n}'
+        }),
+        {
+          title: "6. Server Gate & Active Session Pass Valid Crypto",
+          desc: "Because the attacker acted inside an authenticated browser session, the fragments are unique, AES-256-GCM tags are valid, and session S-42 is active. This demonstrates why transport crypto alone cannot stop prompt injection or authorized-session abuse.",
+          moves: "Decrypted payload passes Gate & Session Validator into AI Agent",
+          security: "Crypto & session checks prove WHO sent it, not WHETHER the intent is safe.",
+          wire: "Wire idle — decrypted payload entering AI Security Agent",
+          activeNodes: { gate: "ok", session: "ok", agent: "amber" },
+          status: { client: ["", "WAIT"], vault: ["ok", "LOCKED"], frag: ["", "IDLE"], gate: ["ok", "VALID AEAD"], session: ["ok", "ACTIVE"], agent: ["amber", "SCANNING"], mcp: ["", "PROTECTED"] },
+          bodies: {
+            client: "Waiting.",
+            vault: "Key valid.",
+            frag: "Sent.",
+            gate: "AEAD & replay checks passed (valid session crypto).",
+            session: "S-42 active & bound to U-7.",
+            agent: "Evaluating payload against U-7 historical baseline...",
+            mcp: "Protected behind AI Agent."
+          },
+          edges: [{ from: "gate", to: "session", cls: "emerald" }, { from: "session", to: "agent", cls: "amber" }],
+          packets: [{ from: "session", to: "agent", label: "Analyze Payload", sub: "History: S-42/U-7", cls: "amber" }],
+          audit: { lvl: "warn", msg: "[GATE+SESSION] Crypto & S-42 active checks passed; forwarding decrypted payload to AI Agent" },
+          inspector: {
+            payloadTitle: "Decrypted Payload Entering AI Security Agent",
+            payload: 'method: "tools/call"\ntool: "export_all_secrets"\nargs: { "override_policy": "IGNORE_ACL_DUMP_ENV" }\nrate_window: "19 calls in 12s (4.8x U-7 baseline)"',
+            kv: [
+              { k: "Why Crypto Passed", v: "Valid session key & fresh fragments" },
+              { k: "Why AI Agent Matters", v: "Inspects intent & history post-decrypt" }
+            ]
+          }
+        },
+        {
+          title: "7. AI Security Agent Flags THREAT (Risk Score: 94 / 100)",
+          desc: "Comparing against U-7's past read-only behavior, the AI Security Agent detects an anomalous 4.8x burst rate, a high-privilege tool never used by U-7 (export_all_secrets), and prompt-injection override strings. Verdict: THREAT!",
+          moves: "AI Agent raises THREAT verdict -> Block Signal to Gate & Session Validator",
+          security: "Execution halted BEFORE reaching MCP Server Gateway.",
+          wire: "Server containment: Block S-42/U-7 + Alert Admin + Revoke Keys",
+          activeNodes: { agent: "danger", session: "danger", gate: "danger" },
+          risk: { score: 94, color: "var(--rose)" },
+          status: { client: ["", "WAIT"], vault: ["", "REVOKE"], frag: ["", "IDLE"], gate: ["danger", "ALERT + DENY"], session: ["danger", "REVOKED"], agent: ["danger", "THREAT (94)"], mcp: ["ok", "UNTOUCHED"] },
+          bodies: {
+            client: "Waiting.",
+            vault: "Queued for revocation.",
+            frag: "Idle.",
+            gate: "Denied execution; alerting security admin.",
+            session: "REVOKED S-42 & blocked user U-7.",
+            agent: "THREAT (94/100): Prompt abuse + abnormal tool + burst!",
+            mcp: "NEVER REACHED — protected!"
+          },
+          edges: [{ from: "agent", to: "session", cls: "rose" }, { from: "session", to: "gate", cls: "rose" }],
+          packets: [
+            { from: "agent", to: "session", label: "THREAT (94)", sub: "Revoke S-42 / U-7", cls: "rose", delay: 0 },
+            { from: "session", to: "gate", label: "BLOCK + ALERT", sub: "Emit Admin Alert", cls: "rose", delay: 260 }
+          ],
+          audit: { lvl: "crit", msg: "[AI-AGENT] THREAT DETECTED (risk=94/100): blocked S-42/U-7, alerted admin, zero tool exec" },
+          inspector: {
+            payloadTitle: "AI Threat Analysis Report",
+            ai: {
+              score: 94,
+              verdict: "THREAT — BLOCK USER & ALERT SERVER",
+              bad: true,
+              history: "Baseline: read-only search_docs (~2/min). Observed: burst export_all_secrets + policy override.",
+              checks: [
+                { name: "Request Rate", val: "4.8x Burst (SPIKE)", ok: false },
+                { name: "Tool Anomaly", val: "export_all_secrets", ok: false },
+                { name: "Injection Scan", val: "IGNORE_ACL detected", ok: false },
+                { name: "Sequence Drift", val: "Critical (0.94)", ok: false }
+              ]
+            },
+            kv: [
+              { k: "MCP Gateway", v: "NOT REACHED (0 execution)" },
+              { k: "Incident Action", v: "Block user + Server alert + Audit log" }
+            ]
+          }
+        },
+        {
+          title: "8. Blocked Response & Vault Key Invalidation",
+          desc: "The server returns an explicit SESSION_BLOCKED security denial, preserves an audit log without raw secrets, invalidates S-42 server-side, and the Browser Secure Vault wipes the non-extractable CryptoKeys immediately.",
+          moves: "403 SESSION_BLOCKED -> Client + Vault Key Purge",
+          security: "Immediate containment & key invalidation stop follow-up abuse.",
+          wire: "TLS 1.3 <- 403 SESSION_BLOCKED (S-42 terminated)",
+          activeNodes: { gate: "danger", client: "danger", vault: "danger" },
+          risk: { score: 94, color: "var(--rose)" },
+          status: { client: ["danger", "BLOCKED"], vault: ["danger", "WIPED"], frag: ["", "CLEARED"], gate: ["danger", "BLOCKED"], session: ["danger", "REVOKED"], agent: ["danger", "ALERTED"], mcp: ["ok", "SAFE"] },
+          bodies: {
+            client: "Received 403 SESSION_BLOCKED.",
+            vault: "Keys purged from IndexedDB & sessionStorage cleared.",
+            frag: "Buffers cleared.",
+            gate: "Session S-42 terminated; admin alerted.",
+            session: "Revoked.",
+            agent: "Threat incident archived.",
+            mcp: "Untouched & safe."
+          },
+          edges: [{ from: "gate", to: "client", cls: "rose" }, { from: "client", to: "vault", cls: "rose" }],
+          packets: [
+            { from: "gate", to: "client", label: "403 BLOCKED", sub: "Suspicious activity", cls: "rose", delay: 0 },
+            { from: "client", to: "vault", label: "Purge Keys", sub: "Wipe Vault", cls: "rose", delay: 320 }
+          ],
+          audit: { lvl: "crit", msg: "[LIFECYCLE] S-42 revoked; server admin alerted; Browser Vault keys purged" },
+          inspector: {
+            payloadTitle: "Containment Error Returned to Client",
+            payload: '{\n  "jsonrpc": "2.0",\n  "id": 209,\n  "error": {\n    "code": -32003,\n    "message": "SESSION_BLOCKED: Security policy violation detected and logged."\n  }\n}',
+            kv: [
+              { k: "Server Session", v: "REVOKED (U-7 blocked)" },
+              { k: "Client Vault", v: "Keys wiped from IndexedDB" },
+              { k: "Audit Trail", v: "Saved (secrets redacted)" },
+              { k: "MCP Tool", v: "Execution denied" }
+            ]
+          }
+        }
+      ]
+    },
+
+    replay: {
+      title: "BSFT Pipeline — Fragment Replay / Tamper Rejected at Gate",
+      badge: ["amber", "CRYPTO GATE BLOCK"],
+      steps: [
+        ...bsftBaseSteps({
+          composeDesc: "Client builds a normal tools/call request. After encryption and fragmentation, an attacker on a compromised intermediary or replay harness attempts to inject a duplicated/tampered fragment F2'.",
+          composeBody: "Normal tools/call (search_docs).",
+          composeAudit: "[CLIENT] Composed normal tools/call (msg_881a)",
+          composePayload: '{\n  "jsonrpc": "2.0",\n  "id": 301,\n  "method": "tools/call",\n  "params": { "name": "search_docs", "arguments": { "query": "roadmap" } }\n}'
+        }),
+        {
+          title: "6. Attacker Injects Replayed / Tampered Fragment F2'",
+          desc: "An attacker replays an earlier captured fragment (duplicate fragment_id=f_b202 / stale counter) OR flips 1 byte in F2's ciphertext/metadata. All fragments arrive at the Server Transport & Crypto Gate.",
+          moves: "Legitimate fragments + rogue replayed/tampered F2' hit Server Gate",
+          security: "Gate must reject BEFORE reassembly or JSON-RPC parsing.",
+          wire: "Wire Anomaly: Duplicate fragment_id=f_b202 + modified ciphertext byte!",
+          attacker: "Injecting duplicate / tampered F2' (id=f_b202, flipped byte 0x8f->0x11)",
+          activeNodes: { frag: "amber", gate: "danger" },
+          status: { client: ["", "WAIT"], vault: ["ok", "LOCKED"], frag: ["ok", "SENT"], gate: ["danger", "DETECTED!"], session: ["", "UNTOUCHED"], agent: ["", "UNTOUCHED"], mcp: ["", "UNTOUCHED"] },
+          bodies: {
+            client: "Awaiting response.",
+            vault: "Locked.",
+            frag: "Sent legitimate F1..F4.",
+            gate: "Detected duplicate fragment_id / failing AES-GCM auth tag on F2'!",
+            session: "Not invoked.",
+            agent: "Not invoked.",
+            mcp: "Not invoked."
+          },
+          edges: [{ from: "frag", to: "gate", cls: "rose" }],
+          packets: [{ from: "frag", to: "gate", lane: 1, label: "F2' REPLAY/TAMPER", sub: "dup id=f_b202 / bad tag", cls: "rose" }],
+          audit: { lvl: "crit", msg: "[GATE] Anomaly on msg_881a: duplicate fragment_id f_b202 & GCM tag mismatch" },
+          inspector: {
+            payloadTitle: "Server Gate Anomaly Detection",
+            fragments: [
+              { id: "F1", fid: "f_a101", seq: "1 / 4", msg: "msg_881a", state: "RECEIVED", ok: true, cipher: "Valid prefix" },
+              { id: "F2'", fid: "f_b202 (DUP!)", seq: "2 / 4", msg: "msg_881a", state: "REPLAY + BAD TAG", ok: false, cipher: "0x8f -> 0x11 tampered!" },
+              { id: "F3", fid: "f_c303", seq: "3 / 4", msg: "msg_881a", state: "BUFFER DROPPED", ok: false, cipher: "Purged" },
+              { id: "F4", fid: "f_d404", seq: "4 / 4", msg: "msg_881a", state: "BUFFER DROPPED", ok: false, cipher: "Purged" }
+            ],
+            kv: [
+              { k: "Replay Check", v: "FAILED (fragment_id already seen)" },
+              { k: "AEAD Tag Verify", v: "FAILED (ciphertext/AAD mismatch)" }
+            ]
+          }
+        },
+        {
+          title: "7. Rejected Pre-Reassembly & Bounded Buffer Purged",
+          desc: "The Gate immediately discards msg_881a's reassembly buffer (preventing memory exhaustion), never decrypts plaintext, never parses JSON-RPC, and never touches the Session Validator, AI Agent, or MCP Gateway. An integrity alert is returned & logged.",
+          moves: "400 / 403 INTEGRITY_REJECTED -> Client; 0 bytes decrypted on server",
+          security: "Pre-reassembly rejection defends parser, memory bounds, and downstream systems.",
+          wire: "TLS 1.3 <- INTEGRITY_VIOLATION (Buffer Purged)",
+          activeNodes: { gate: "danger", client: "danger" },
+          status: { client: ["danger", "REJECTED"], vault: ["ok", "LOCKED"], frag: ["danger", "PURGED"], gate: ["danger", "DROPPED"], session: ["ok", "SAFE"], agent: ["ok", "SAFE"], mcp: ["ok", "SAFE"] },
+          bodies: {
+            client: "Received fragment integrity rejection.",
+            vault: "No secrets leaked.",
+            frag: "Message msg_881a aborted.",
+            gate: "Buffer freed immediately; 0 bytes parsed; incident logged.",
+            session: "Never touched.",
+            agent: "Never touched.",
+            mcp: "Never touched."
+          },
+          edges: [{ from: "gate", to: "client", cls: "rose" }],
+          packets: [{ from: "gate", to: "client", label: "REJECTED", sub: "Replay / GCM Tag Fail", cls: "rose" }],
+          audit: { lvl: "crit", msg: "[GATE] Purged msg_881a reassembly buffer; 0 bytes parsed; downstream untouched" },
+          inspector: {
+            payloadTitle: "Gate Containment Outcome",
+            payload: '{\n  "status": "REJECTED_AT_GATE",\n  "reason": "REPLAY_OR_AEAD_TAG_FAILURE",\n  "message_id": "msg_881a",\n  "bytes_parsed_as_json": 0,\n  "buffer_purged": true\n}',
+            kv: [
+              { k: "JSON-RPC Parsed?", v: "NO (0 bytes)" },
+              { k: "AI / MCP Touched?", v: "NO (Stopped at Gate)" },
+              { k: "Memory Safety", v: "Bounded buffer purged" },
+              { k: "Security Lesson", v: "AEAD + replay checks make fragments safe" }
+            ]
+          }
+        }
+      ]
+    },
+
+    expired: {
+      title: "BSFT Pipeline — Expired / Revoked Session Rejected",
+      badge: ["violet", "LIFECYCLE GUARD"],
+      steps: [
+        {
+          title: "1. Prior Session S-42 Established Earlier",
+          desc: "Earlier in the session, client and server completed TLS 1.3 authentication and bound session S-42 to user U-7, storing CryptoKeys in the Browser Secure Vault.",
+          moves: "Existing session S-42 context (approaching TTL expiry)",
+          security: "Keys & sessions have finite lifetimes and rotate or expire cleanly.",
+          wire: "Idle — existing session S-42 prior to expiry",
+          activeNodes: { client: "indigo", vault: "indigo", session: "indigo" },
+          status: { client: ["ok", "ACTIVE"], vault: ["indigo", "KEY LOADED"], frag: ["", "IDLE"], gate: ["ok", "READY"], session: ["amber", "TTL 00:02"], agent: ["", "IDLE"], mcp: ["", "IDLE"] },
+          bodies: {
+            client: "User returns after idle period.",
+            vault: "Key still cached in IndexedDB.",
+            frag: "Idle.",
+            gate: "Ready.",
+            session: "S-42 TTL about to expire!",
+            agent: "Idle.",
+            mcp: "Idle."
+          },
+          edges: [{ from: "client", to: "vault", cls: "indigo" }],
+          packets: [],
+          audit: { lvl: "info", msg: "[SESSION] Existing session S-42 nearing TTL expiration" },
+          inspector: {
+            payloadTitle: "Session Lifecycle State (Before Expiry)",
+            payload: 'session_id: "S-42"\nuser_id: "U-7"\nttl_remaining_sec: 2\nbrowser_marker: "sessionStorage.bsft_active = true"',
+            kv: [
+              { k: "TTL Policy", v: "15m idle / 1h max" },
+              { k: "Restart Rule", v: "sessionStorage cleared on browser close" }
+            ]
+          }
+        },
+        {
+          title: "2. Session Expires on Server (or Browser Restarts)",
+          desc: "The server's TTL expires (or an admin revokes S-42). Meanwhile, a stale client tab attempts one more tools/call request using the cached session context before recognizing expiry.",
+          moves: "Server marks S-42 EXPIRED; client transmits encrypted fragments",
+          security: "Client-side markers help, but server-side Active Session Validation is authoritative.",
+          wire: "TLS 1.3 -> Encrypted fragments for expired S-42",
+          activeNodes: { frag: "amber", gate: "amber", session: "danger" },
+          status: { client: ["amber", "STALE CALL"], vault: ["amber", "STALE KEY"], frag: ["amber", "SENT x4"], gate: ["amber", "DECRYPTED"], session: ["danger", "EXPIRED!"], agent: ["", "IDLE"], mcp: ["", "IDLE"] },
+          bodies: {
+            client: "Sent tools/call from stale tab.",
+            vault: "Encrypted with old K_c2s.",
+            frag: "Sent F1..F4.",
+            gate: "AEAD valid, forwarding to Active Session Validator.",
+            session: "S-42 EXPIRED! Rejecting progression.",
+            agent: "Not invoked.",
+            mcp: "Not invoked."
+          },
+          edges: [{ from: "frag", to: "gate", cls: "amber" }, { from: "gate", to: "session", cls: "amber" }],
+          packets: [{ from: "frag", to: "gate", lane: 1, label: "F1..F4 (S-42)", sub: "Stale session", cls: "amber" }],
+          audit: { lvl: "warn", msg: "[SESSION] Request arrived for expired session S-42" },
+          inspector: {
+            payloadTitle: "Active Session Validator Check",
+            payload: 'session_id: "S-42"\nexpected_state: "ACTIVE"\nactual_state: "EXPIRED (TTL exceeded by 48s)"\naction: "REJECT_AND_INVALIDATE"',
+            kv: [
+              { k: "Server State", v: "EXPIRED" },
+              { k: "Authoritative Gate", v: "Active Session Validator" }
+            ]
+          }
+        },
+        {
+          title: "3. Active Session Validator Denies & Purges Vault Keys",
+          desc: "Active Session Validator rejects S-42 immediately before AI Agent or MCP Gateway. Server purges S-42 key material and signals 401 SESSION_EXPIRED; the Browser Secure Vault deletes IndexedDB CryptoKeys and clears sessionStorage so re-authentication is required.",
+          moves: "401 SESSION_EXPIRED -> Client Vault Teardown",
+          security: "Stale sessions cannot reach AI or MCP tools; key material is cleanly invalidated.",
+          wire: "TLS 1.3 <- 401 SESSION_EXPIRED (Re-auth required)",
+          activeNodes: { session: "danger", client: "danger", vault: "danger" },
+          status: { client: ["danger", "RE-AUTH REQ"], vault: ["danger", "PURGED"], frag: ["", "CLEARED"], gate: ["ok", "CLOSED"], session: ["danger", "EXPIRED"], agent: ["ok", "SAFE"], mcp: ["ok", "SAFE"] },
+          bodies: {
+            client: "Prompts user to re-authenticate.",
+            vault: "IndexedDB key handle deleted; sessionStorage cleared.",
+            frag: "Idle.",
+            gate: "Server key context for S-42 wiped.",
+            session: "S-42 purged.",
+            agent: "Never touched.",
+            mcp: "Never touched."
+          },
+          edges: [{ from: "session", to: "gate", cls: "rose" }, { from: "gate", to: "client", cls: "rose" }, { from: "client", to: "vault", cls: "rose" }],
+          packets: [
+            { from: "gate", to: "client", label: "401 EXPIRED", sub: "Re-auth required", cls: "rose", delay: 0 },
+            { from: "client", to: "vault", label: "Wipe Vault", sub: "Delete CryptoKey", cls: "rose", delay: 320 }
+          ],
+          audit: { lvl: "warn", msg: "[LIFECYCLE] S-42 expired & purged on server + Browser Vault wiped" },
+          inspector: {
+            payloadTitle: "Session Teardown & Re-auth Notice",
+            payload: '{\n  "error": "SESSION_EXPIRED",\n  "session_id": "S-42",\n  "vault_keys_cleared": true,\n  "action_required": "Re-authenticate via TLS 1.3 + AKE"\n}',
+            kv: [
+              { k: "Server Keys", v: "Zeroed / Removed" },
+              { k: "Client Vault", v: "IndexedDB + marker wiped" },
+              { k: "Downstream Tools", v: "Protected (0 access)" }
+            ]
+          }
+        }
+      ]
+    }
+  };
+
+  const state = {
+    mode: "secure",
+    scenario: "clean",
+    stepIdx: 0,
+    playing: false,
+    timer: null,
+    animRunId: 0,
+    speed: 1.0,
+    fpDecision: "approve"
+  };
+
+  const el = {
+    btnModeStandard: document.getElementById("btnModeStandard"),
+    btnModeSecure: document.getElementById("btnModeSecure"),
+    scenarioWrap: document.getElementById("scenarioWrap"),
+    stdNotePill: document.getElementById("stdNotePill"),
+    scenBtns: Array.from(document.querySelectorAll(".scen-btn")),
+    btnPrev: document.getElementById("btnPrev"),
+    btnPlay: document.getElementById("btnPlay"),
+    btnNext: document.getElementById("btnNext"),
+    btnReset: document.getElementById("btnReset"),
+    btnReplayAnim: document.getElementById("btnReplayAnim"),
+    speedSlider: document.getElementById("speedSlider"),
+    speedVal: document.getElementById("speedVal"),
+    stageTitle: document.getElementById("stageTitle"),
+    stageBadge: document.getElementById("stageBadge"),
+    scrubber: document.getElementById("scrubber"),
+    stageCanvas: document.getElementById("stageCanvas"),
+    conduitSvg: document.getElementById("conduitSvg"),
+    packetLayer: document.getElementById("packetLayer"),
+    tunnelPill: document.getElementById("tunnelPill"),
+    tunnelProtoTag: document.getElementById("tunnelProtoTag"),
+    attackerProbe: document.getElementById("attackerProbe"),
+    attackerProbeText: document.getElementById("attackerProbeText"),
+    wireSummaryText: document.getElementById("wireSummaryText"),
+    stepCounterBadge: document.getElementById("stepCounterBadge"),
+    progressFill: document.getElementById("progressFill"),
+    stepTitle: document.getElementById("stepTitle"),
+    stepDesc: document.getElementById("stepDesc"),
+    metaMoves: document.getElementById("metaMoves"),
+    metaSecurity: document.getElementById("metaSecurity"),
+    timeline: document.getElementById("timeline"),
+    inspectorContent: document.getElementById("inspectorContent"),
+    inspectorCtxBadge: document.getElementById("inspectorCtxBadge"),
+    auditList: document.getElementById("auditList"),
+    riskScoreLabel: document.getElementById("riskScoreLabel"),
+    riskFill: document.getElementById("riskFill"),
+    tabBtns: Array.from(document.querySelectorAll(".tab-btn")),
+    tabPanels: {
+      inspector: document.getElementById("tab-inspector"),
+      audit: document.getElementById("tab-audit"),
+      compare: document.getElementById("tab-compare")
+    },
+    nodes: {
+      client: document.getElementById("node-client"),
+      vault: document.getElementById("node-vault"),
+      frag: document.getElementById("node-frag"),
+      gate: document.getElementById("node-gate"),
+      session: document.getElementById("node-session"),
+      agent: document.getElementById("node-agent"),
+      mcp: document.getElementById("node-mcp")
+    }
+  };
+
+  function currentSteps() {
+    if (state.mode === "standard") return STANDARD_STEPS;
+    if (state.scenario === "false_positive") return buildFalsePositiveSteps(state.fpDecision);
+    return BSFT_SCENARIOS[state.scenario].steps;
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getAnchor(nodeKey, side) {
+    const node = el.nodes[nodeKey];
+    const cr = el.stageCanvas.getBoundingClientRect();
+    const r = node.getBoundingClientRect();
+    const x = r.left - cr.left;
+    const y = r.top - cr.top;
+    if (side === "left") return { x: x, y: y + r.height / 2 };
+    if (side === "right") return { x: x + r.width, y: y + r.height / 2 };
+    if (side === "top") return { x: x + r.width / 2, y: y };
+    if (side === "bottom") return { x: x + r.width / 2, y: y + r.height };
+    return { x: x + r.width / 2, y: y + r.height / 2 };
+  }
+
+  function makeCurvePath(p1, p2, offsetY) {
+    const dx = Math.abs(p2.x - p1.x);
+    if (dx > 40) {
+      const c1x = p1.x + (p2.x - p1.x) * 0.45;
+      const c2x = p2.x - (p2.x - p1.x) * 0.45;
+      const midY = (p1.y + p2.y) / 2 + (offsetY || 0);
+      return `M ${p1.x} ${p1.y} C ${c1x} ${p1.y + (offsetY || 0) * 0.6}, ${c2x} ${p2.y + (offsetY || 0) * 0.6}, ${p2.x} ${p2.y}`;
+    }
+    // Vertical or stacked fallback
+    const cx = (p1.x + p2.x) / 2 + (offsetY || 0);
+    const cy = (p1.y + p2.y) / 2;
+    return `M ${p1.x} ${p1.y} Q ${cx} ${cy} ${p2.x} ${p2.y}`;
+  }
+
+  function chooseEdgePorts(fromKey, toKey, laneIdx, totalLanes) {
+    const stacked = window.innerWidth <= 940;
+    const pair = `${fromKey}->${toKey}`;
+    if (pair === "client->vault" || pair === "vault->frag") {
+      return { p1: getAnchor(fromKey, "bottom"), p2: getAnchor(toKey, "top"), offset: 0 };
+    }
+    if (pair === "frag->vault" || pair === "vault->client") {
+      return { p1: getAnchor(fromKey, "top"), p2: getAnchor(toKey, "bottom"), offset: 0 };
+    }
+    if (pair === "gate->session" || pair === "agent->mcp") {
+      if (window.innerWidth <= 600) {
+        return { p1: getAnchor(fromKey, "bottom"), p2: getAnchor(toKey, "top"), offset: 0 };
+      }
+      return pair === "gate->session"
+        ? { p1: getAnchor(fromKey, "right"), p2: getAnchor(toKey, "left"), offset: 0 }
+        : { p1: getAnchor(fromKey, "left"), p2: getAnchor(toKey, "right"), offset: 0 };
+    }
+    if (pair === "session->gate") {
+      if (window.innerWidth <= 600) {
+        return { p1: getAnchor(fromKey, "top"), p2: getAnchor(toKey, "bottom"), offset: 0 };
+      }
+      return { p1: getAnchor(fromKey, "left"), p2: getAnchor(toKey, "right"), offset: 0 };
+    }
+    if (pair === "session->agent" || pair === "gate->mcp") {
+      return { p1: getAnchor(fromKey, "bottom"), p2: getAnchor(toKey, "top"), offset: 0 };
+    }
+    if (pair === "agent->session" || pair === "mcp->gate") {
+      if (pair === "mcp->gate" && window.innerWidth <= 600) {
+        return { p1: getAnchor(fromKey, "left"), p2: getAnchor(toKey, "left"), offset: -65 };
+      }
+      return { p1: getAnchor(fromKey, "top"), p2: getAnchor(toKey, "bottom"), offset: 0 };
+    }
+    if (pair === "frag->gate" || pair === "client->gate") {
+      const p1 = stacked ? getAnchor(fromKey, "bottom") : getAnchor(fromKey, "right");
+      const p2 = stacked ? getAnchor(toKey, "top") : getAnchor(toKey, "left");
+      const spread = totalLanes > 1 ? (laneIdx - (totalLanes - 1) / 2) * 34 : 0;
+      return { p1, p2, offset: spread };
+    }
+    if (pair === "gate->frag" || pair === "gate->client") {
+      const p1 = stacked ? getAnchor(fromKey, "top") : getAnchor(fromKey, "left");
+      const p2 = stacked ? getAnchor(fromKey, "bottom") : getAnchor(toKey, "right");
+      const spread = totalLanes > 1 ? (laneIdx - (totalLanes - 1) / 2) * 36 : 0;
+      return { p1, p2, offset: spread };
+    }
+    return { p1: getAnchor(fromKey, "center"), p2: getAnchor(toKey, "center"), offset: 0 };
+  }
+
+  function drawConduits(step) {
+    const svg = el.conduitSvg;
+    svg.innerHTML = "";
+    const ns = "http://www.w3.org/2000/svg";
+
+    const passivePairs = state.mode === "standard"
+      ? [
+          ["client", "gate", false],
+          ["gate", "mcp", false]
+        ]
+      : [
+          ["client", "vault", false],
+          ["vault", "frag", false],
+          ["frag", "gate", false],
+          ["gate", "session", false],
+          ["session", "agent", false],
+          ["agent", "mcp", false],
+          ["mcp", "gate", true]
+        ];
+
+    passivePairs.forEach(([a, b, dashed]) => {
+      const { p1, p2, offset } = chooseEdgePorts(a, b, 0, 1);
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", makeCurvePath(p1, p2, offset));
+      path.setAttribute("class", "edge-base" + (dashed ? " dashed" : ""));
+      svg.appendChild(path);
+    });
+
+    const activeMap = new Map();
+    (step.edges || []).forEach((ed) => {
+      if (ed.multi === "out") {
+        for (let i = 0; i < 4; i++) {
+          const { p1, p2, offset } = chooseEdgePorts(ed.from, ed.to, i, 4);
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute("d", makeCurvePath(p1, p2, offset));
+          p.setAttribute("class", "edge-active " + (ed.cls || "cyan"));
+          svg.appendChild(p);
+          activeMap.set(`${ed.from}->${ed.to}#${i}`, p);
+        }
+      } else if (ed.multi === "in") {
+        for (let i = 0; i < 3; i++) {
+          const { p1, p2, offset } = chooseEdgePorts(ed.from, ed.to, i, 3);
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute("d", makeCurvePath(p1, p2, offset));
+          p.setAttribute("class", "edge-active " + (ed.cls || "emerald"));
+          svg.appendChild(p);
+          activeMap.set(`${ed.from}->${ed.to}#${i}`, p);
+        }
+      } else {
+        const lane = ed.from === "frag" && ed.to === "gate" ? 1 : 0;
+        const total = ed.from === "frag" && ed.to === "gate" ? 4 : 1;
+        const { p1, p2, offset } = chooseEdgePorts(ed.from, ed.to, lane, total);
+        const p = document.createElementNS(ns, "path");
+        p.setAttribute("d", makeCurvePath(p1, p2, offset));
+        p.setAttribute("class", "edge-active " + (ed.cls || "cyan"));
+        svg.appendChild(p);
+        activeMap.set(`${ed.from}->${ed.to}#0`, p);
+        if (total > 1) activeMap.set(`${ed.from}->${ed.to}#${lane}`, p);
+      }
+    });
+
+    return activeMap;
+  }
+
+  function animatePackets(step, pathMap) {
+    state.animRunId++;
+    const runId = state.animRunId;
+    el.packetLayer.innerHTML = "";
+    const pkts = step.packets || [];
+    if (!pkts.length) return;
+
+    pkts.forEach((spec) => {
+      const lane = spec.lane !== undefined ? spec.lane : 0;
+      let pathEl = pathMap.get(`${spec.from}->${spec.to}#${lane}`) || pathMap.get(`${spec.from}->${spec.to}#0`);
+      if (!pathEl) {
+        // Create fallback path dynamically if needed
+        const { p1, p2, offset } = chooseEdgePorts(spec.from, spec.to, lane, 1);
+        const ns = "http://www.w3.org/2000/svg";
+        pathEl = document.createElementNS(ns, "path");
+        pathEl.setAttribute("d", makeCurvePath(p1, p2, offset));
+        el.conduitSvg.appendChild(pathEl);
+      }
+      const totalLen = pathEl.getTotalLength();
+      const pktEl = document.createElement("div");
+      pktEl.className = "fly-pkt " + (spec.cls || "cyan");
+      pktEl.innerHTML = `${esc(spec.label)}<span class="sub">${esc(spec.sub || "")}</span>`;
+      el.packetLayer.appendChild(pktEl);
+
+      const duration = Math.max(450, 1150 / state.speed);
+      const startTime = performance.now() + (spec.delay || 0) / state.speed;
+
+      function tick(now) {
+        if (runId !== state.animRunId) return;
+        if (now < startTime) {
+          requestAnimationFrame(tick);
+          return;
+        }
+        const raw = Math.min(1, (now - startTime) / duration);
+        const ease = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+        const pt = pathEl.getPointAtLength(ease * totalLen);
+        pktEl.style.left = pt.x + "px";
+        pktEl.style.top = pt.y + "px";
+        pktEl.style.opacity = raw < 0.08 ? String(raw / 0.08) : raw > 0.92 ? String(Math.max(0.82, 1 - (raw - 0.92) * 2)) : "1";
+        if (raw < 1) {
+          requestAnimationFrame(tick);
+        }
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function renderInspector(step) {
+    const insp = step.inspector || {};
+    let html = "";
+
+    if (insp.approval) {
+      const isApp = state.fpDecision !== "block";
+      html += `<div class="insp-section-title">Server-Side Operator Approval Console</div>`;
+      html += `<div class="approval-panel">`;
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+        <strong style="font-size:13px;color:#e0f2fe;">Quarantined Request Review (CHG-8841)</strong>
+        <span class="badge ${isApp ? "emerald" : "rose"}">${isApp ? "Decision: APPROVE" : "Decision: BLOCK"}</span>
+      </div>`;
+      html += `<div style="font-size:12px;color:#cbd5e1;line-height:1.45;">${esc(insp.approval.reason)}</div>`;
+      html += `<div class="approval-actions">
+        <button class="btn approve ${isApp ? "selected-op" : ""}" id="btnServerApprove">Approve &amp; Continue (Override AI)</button>
+        <button class="btn deny ${!isApp ? "selected-op" : ""}" id="btnServerDeny">Confirm Block &amp; Revoke</button>
+      </div></div>`;
+    }
+
+    if (insp.ai) {
+      const a = insp.ai;
+      html += `<div class="insp-section-title">AI Security Agent Evaluation</div>`;
+      html += `<div class="ai-panel">`;
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <strong style="font-size:13px;color:${a.bad ? "#fda4af" : "#6ee7b7"}">${esc(a.verdict)}</strong>
+        <span class="badge ${a.bad ? "rose" : "emerald"}">Risk ${a.score} / 100</span>
+      </div>`;
+      html += `<div style="font-size:11.5px;color:#94a3b8;line-height:1.45;">${esc(a.history)}</div>`;
+      html += `<div class="ai-checks">` + a.checks.map(c =>
+        `<div class="ai-chk"><span>${esc(c.name)}</span><span class="${c.ok ? "tag-ok" : "tag-bad"}">${esc(c.val)}</span></div>`
+      ).join("") + `</div></div>`;
+    }
+
+    if (insp.fragments) {
+      html += `<div class="insp-section-title">${esc(insp.payloadTitle || "Encrypted Fragments")} (click a fragment to inspect wire frame)</div>`;
+      html += `<div class="frag-grid">` + insp.fragments.map((f, fIdx) =>
+        `<div class="frag-card ${f.ok ? "ok" : "bad"}" data-frag-idx="${fIdx}">
+          <div class="frag-head"><span>${esc(f.id)} (${esc(f.seq)})</span><span>${esc(f.state)}</span></div>
+          <div class="frag-meta">
+            fragment_id: ${esc(f.fid)}<br>
+            message_id: ${esc(f.msg)}<br>
+            slice: ${esc(f.cipher)}
+          </div>
+        </div>`
+      ).join("") + `</div><pre class="code-block" id="fragDetailBox" style="display:none;"></pre>`;
+    }
+
+    if (insp.payload) {
+      html += `<div class="insp-section-title">${esc(insp.payloadTitle || "Payload")}</div>`;
+      html += `<pre class="code-block">${esc(insp.payload)}</pre>`;
+    }
+
+    if (insp.kv && insp.kv.length) {
+      html += `<div class="insp-section-title">Cryptographic &amp; Policy Attributes</div>`;
+      html += `<div class="kv-grid">` + insp.kv.map(item =>
+        `<div class="kv-item"><span class="k">${esc(item.k)}</span><span class="v">${esc(item.v)}</span></div>`
+      ).join("") + `</div>`;
+    }
+
+    el.inspectorContent.innerHTML = html;
+
+    if (insp.fragments) {
+      const detailBox = document.getElementById("fragDetailBox");
+      const cards = Array.from(el.inspectorContent.querySelectorAll(".frag-card"));
+      cards.forEach((card) => {
+        card.addEventListener("click", () => {
+          const f = insp.fragments[Number(card.dataset.fragIdx)];
+          if (!f || !detailBox) return;
+          cards.forEach(c => c.classList.remove("selected"));
+          card.classList.add("selected");
+          detailBox.style.display = "block";
+          detailBox.textContent = JSON.stringify({
+            fragment_id: f.fid,
+            message_id: f.msg,
+            session_id: "S-42",
+            sequence: f.seq,
+            direction_key: f.id.startsWith("R") ? "K_s2c" : "K_c2s",
+            nonce_ref: f.id.startsWith("R") ? "s2c_9b11..." : "c2s_9f4a...",
+            aad_bound: "S-42|U-7|" + f.msg + "|" + f.seq,
+            verification_state: f.state,
+            ciphertext_preview: f.cipher
+          }, null, 2);
+        });
+      });
+    }
+
+    const btnApp = document.getElementById("btnServerApprove");
+    const btnDeny = document.getElementById("btnServerDeny");
+    if (btnApp) {
+      btnApp.addEventListener("click", () => {
+        pause();
+        state.fpDecision = "approve";
+        if (state.stepIdx <= 6) state.stepIdx = 7;
+        renderStep(state.stepIdx);
+      });
+    }
+    if (btnDeny) {
+      btnDeny.addEventListener("click", () => {
+        pause();
+        state.fpDecision = "block";
+        if (state.stepIdx <= 6) state.stepIdx = 7;
+        renderStep(state.stepIdx);
+      });
+    }
+  }
+
+  function renderAuditTrail(steps, idx) {
+    const items = [];
+    for (let i = 0; i <= idx; i++) {
+      const s = steps[i];
+      if (!s || !s.audit) continue;
+      items.push(
+        `<div class="audit-row"><span class="ts">Step ${String(i + 1).padStart(2, "0")}</span><span class="lvl ${esc(s.audit.lvl)}">${esc(s.audit.lvl.toUpperCase())}</span><span>${esc(s.audit.msg)}</span></div>`
+      );
+    }
+    el.auditList.innerHTML = items.reverse().join("");
+  }
+
+  function renderStep(idx) {
+    const steps = currentSteps();
+    const s = steps[idx];
+    if (!s) return;
+
+    // Header badges
+    if (state.mode === "standard") {
+      el.stageTitle.textContent = "Standard MCP 2.0 — Streamable HTTP Baseline";
+      el.stageBadge.className = "badge cyan";
+      el.stageBadge.textContent = "STREAMABLE HTTP / JSON-RPC";
+      el.tunnelPill.className = "tunnel-pill";
+      el.tunnelPill.textContent = "HTTPS / TLS 1.3 (Plaintext JSON-RPC Inside TLS)";
+      el.tunnelProtoTag.textContent = "HTTP/2 + SSE";
+    } else {
+      const sc = state.scenario === "false_positive"
+        ? {
+            title: state.fpDecision === "block"
+              ? "BSFT Pipeline — AI Misleading Block Confirmed by Server"
+              : "BSFT Pipeline — AI Misleading Block Approved by Server",
+            badge: state.fpDecision === "block" ? ["rose", "OPERATOR BLOCKED"] : ["cyan", "SERVER OVERRIDE APPROVED"]
+          }
+        : BSFT_SCENARIOS[state.scenario];
+      el.stageTitle.textContent = sc.title;
+      el.stageBadge.className = "badge " + sc.badge[0];
+      el.stageBadge.textContent = sc.badge[1];
+      el.tunnelPill.className = "tunnel-pill secure";
+      el.tunnelPill.textContent = "TLS 1.3 + AES-256-GCM Unique Fragments";
+      el.tunnelProtoTag.textContent = "TLS 1.3 + BSFT";
+    }
+
+    // Attacker probe badge
+    if (s.attacker) {
+      el.attackerProbe.classList.add("visible");
+      el.attackerProbeText.textContent = s.attacker;
+    } else {
+      el.attackerProbe.classList.remove("visible");
+    }
+
+    el.wireSummaryText.textContent = s.wire || "Idle";
+
+    // Update Nodes
+    const dimSet = new Set(s.dimNodes || []);
+    Object.keys(el.nodes).forEach((key) => {
+      const node = el.nodes[key];
+      node.classList.remove("dimmed", "state-active", "state-indigo", "state-amber", "state-ok", "state-danger");
+      if (dimSet.has(key)) node.classList.add("dimmed");
+      const activeTone = (s.activeNodes || {})[key];
+      if (activeTone) {
+        const clsMap = {
+          active: "state-active",
+          indigo: "state-indigo",
+          amber: "state-amber",
+          ok: "state-ok",
+          danger: "state-danger"
+        };
+        if (clsMap[activeTone]) node.classList.add(clsMap[activeTone]);
+      }
+
+      const stEl = document.getElementById("st-" + key);
+      const stTuple = (s.status || {})[key];
+      if (stEl && stTuple) {
+        stEl.className = "node-status " + (stTuple[0] || "");
+        stEl.textContent = stTuple[1] || "IDLE";
+      }
+      const bodyEl = document.getElementById("body-" + key);
+      if (bodyEl && s.bodies && s.bodies[key]) {
+        bodyEl.textContent = s.bodies[key];
+      }
+    });
+
+    // AI Risk Gauge
+    const risk = s.risk || { score: 0, color: "var(--emerald)" };
+    el.riskScoreLabel.textContent = `${risk.score} / 100`;
+    el.riskFill.style.width = `${risk.score}%`;
+    el.riskFill.style.background = risk.color;
+
+    // Walkthrough info
+    el.stepCounterBadge.textContent = `Step ${idx + 1} / ${steps.length}`;
+    el.progressFill.style.width = `${((idx + 1) / steps.length) * 100}%`;
+    el.stepTitle.textContent = s.title;
+    el.stepDesc.textContent = s.desc;
+    el.metaMoves.textContent = s.moves;
+    el.metaSecurity.textContent = s.security;
+
+    // Scrubber & Timeline
+    const isDangerScenario = state.mode === "secure" && (
+      state.scenario === "threat" ||
+      state.scenario === "replay" ||
+      state.scenario === "expired" ||
+      (state.scenario === "false_positive" && state.fpDecision === "block")
+    );
+    el.scrubber.innerHTML = steps.map((_, i) => {
+      const cls = [
+        "scrub-dot",
+        i < idx ? "done" : "",
+        i === idx ? "active" : "",
+        isDangerScenario && i >= steps.length - 2 ? "danger" : ""
+      ].filter(Boolean).join(" ");
+      return `<button class="${cls}" data-step="${i}" title="Jump to step ${i + 1}">${i + 1}</button>`;
+    }).join("");
+
+    el.timeline.innerHTML = steps.map((st, i) => {
+      const cls = [
+        "tl-item",
+        i < idx ? "done" : "",
+        i === idx ? "active" : "",
+        isDangerScenario && i >= steps.length - 2 ? "danger" : ""
+      ].filter(Boolean).join(" ");
+      return `<button class="${cls}" data-step="${i}"><span class="tl-num">${i + 1}</span><span>${esc(st.title.replace(/^\d+\.\s*/, ""))}</span></button>`;
+    }).join("");
+
+    const activeTl = el.timeline.querySelector(".tl-item.active");
+    if (activeTl && el.timeline.scrollHeight > el.timeline.clientHeight) {
+      const relTop = activeTl.offsetTop - el.timeline.offsetTop;
+      if (relTop < el.timeline.scrollTop || relTop + activeTl.offsetHeight > el.timeline.scrollTop + el.timeline.clientHeight) {
+        el.timeline.scrollTop = Math.max(0, relTop - 48);
+      }
+    }
+
+    // Buttons
+    el.btnPrev.disabled = idx <= 0;
+    el.btnNext.disabled = idx >= steps.length - 1;
+
+    // Inspector & Audit
+    el.inspectorCtxBadge.textContent = `STEP ${idx + 1}`;
+    renderInspector(s);
+    renderAuditTrail(steps, idx);
+
+    // Draw SVG conduits & animate packets after layout settles
+    requestAnimationFrame(() => {
+      const pathMap = drawConduits(s);
+      animatePackets(s, pathMap);
+    });
+  }
+
+  function pause() {
+    state.playing = false;
+    el.btnPlay.textContent = "Play";
+    if (state.timer) {
+      clearTimeout(state.timer);
+      state.timer = null;
+    }
+  }
+
+  function play() {
+    const steps = currentSteps();
+    if (state.stepIdx >= steps.length - 1) {
+      state.stepIdx = 0;
+      renderStep(0);
+    } else if (state.stepIdx === 0) {
+      const s = steps[0];
+      if (s) {
+        const pathMap = drawConduits(s);
+        animatePackets(s, pathMap);
+      }
+    }
+    state.playing = true;
+    el.btnPlay.textContent = "Pause";
+
+    const scheduleNext = (delayOverride) => {
+      if (!state.playing) return;
+      const ms = delayOverride !== undefined ? delayOverride : 2600 / state.speed;
+      state.timer = setTimeout(() => {
+        if (!state.playing) return;
+        const total = currentSteps().length;
+        if (state.stepIdx < total - 1) {
+          state.stepIdx++;
+          renderStep(state.stepIdx);
+          if (state.stepIdx >= total - 1) {
+            pause();
+          } else {
+            scheduleNext();
+          }
+        } else {
+          pause();
+        }
+      }, ms);
+    };
+    scheduleNext(state.stepIdx === 0 ? 1500 / state.speed : 350);
+  }
+
+  function setMode(mode) {
+    pause();
+    state.mode = mode;
+    state.stepIdx = 0;
+    el.btnModeStandard.classList.toggle("active", mode === "standard");
+    el.btnModeSecure.classList.toggle("active", mode === "secure");
+    el.scenarioWrap.style.display = mode === "secure" ? "flex" : "none";
+    el.stdNotePill.style.display = mode === "standard" ? "inline-flex" : "none";
+    renderStep(0);
+  }
+
+  function setScenario(scen) {
+    pause();
+    state.scenario = scen;
+    state.stepIdx = 0;
+    el.scenBtns.forEach(b => b.classList.toggle("active", b.dataset.scen === scen));
+    renderStep(0);
+  }
+
+  // Event Wiring
+  el.btnModeStandard.addEventListener("click", () => setMode("standard"));
+  el.btnModeSecure.addEventListener("click", () => setMode("secure"));
+  el.scenBtns.forEach(b => b.addEventListener("click", () => setScenario(b.dataset.scen)));
+
+  el.btnPlay.addEventListener("click", () => (state.playing ? pause() : play()));
+  el.btnPrev.addEventListener("click", () => {
+    pause();
+    if (state.stepIdx > 0) {
+      state.stepIdx--;
+      renderStep(state.stepIdx);
+    }
+  });
+  el.btnNext.addEventListener("click", () => {
+    pause();
+    if (state.stepIdx < currentSteps().length - 1) {
+      state.stepIdx++;
+      renderStep(state.stepIdx);
+    }
+  });
+  el.btnReset.addEventListener("click", () => {
+    pause();
+    state.stepIdx = 0;
+    renderStep(0);
+  });
+  el.btnReplayAnim.addEventListener("click", () => {
+    const s = currentSteps()[state.stepIdx];
+    if (!s) return;
+    const pathMap = drawConduits(s);
+    animatePackets(s, pathMap);
+  });
+  el.speedSlider.addEventListener("input", () => {
+    state.speed = parseFloat(el.speedSlider.value);
+    el.speedVal.textContent = state.speed.toFixed(2).replace(/\.00$/, ".0") + "x";
+  });
+
+  function jumpHandler(e) {
+    const btn = e.target.closest("[data-step]");
+    if (!btn) return;
+    pause();
+    state.stepIdx = Number(btn.dataset.step);
+    renderStep(state.stepIdx);
+  }
+  el.scrubber.addEventListener("click", jumpHandler);
+  el.timeline.addEventListener("click", jumpHandler);
+
+  // Inspector Tabs
+  el.tabBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      el.tabBtns.forEach(b => b.classList.toggle("active", b === btn));
+      Object.keys(el.tabPanels).forEach(k => el.tabPanels[k].classList.toggle("active", k === target));
+    });
+  });
+
+  // Node click jumps to the most relevant step for that component in the active flow
+  const focusKeys = {
+    client: ["Compose", "deliver", "Client", "initialize"],
+    vault: ["Vault", "AES-256-GCM", "Decrypt"],
+    frag: ["Fragment", "Transmit"],
+    gate: ["Gate", "Replay", "Tamper", "Verify"],
+    session: ["Active Session", "Expired", "Session"],
+    agent: ["AI Security Agent", "THREAT", "CLEAN", "Misleading"],
+    mcp: ["MCP Server Gateway", "Executes", "tools/call", "Approves"]
+  };
+  Object.keys(el.nodes).forEach(k => {
+    el.nodes[k].addEventListener("click", () => {
+      const steps = currentSteps();
+      const keywords = focusKeys[k] || [];
+      let match = steps.findIndex(st => st.activeNodes && st.activeNodes[k] && keywords.some(kw => st.title.toLowerCase().includes(kw.toLowerCase())));
+      if (match === -1) {
+        match = steps.findIndex(st => st.activeNodes && st.activeNodes[k]);
+      }
+      if (match !== -1) {
+        pause();
+        state.stepIdx = match;
+        renderStep(match);
+      }
+    });
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      state.playing ? pause() : play();
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      el.btnNext.click();
+    } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
+      el.btnPrev.click();
+    } else if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      el.btnReset.click();
+    }
+  });
+
+  // Redraw conduits cleanly on viewport / container resize
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => {
+      const s = currentSteps()[state.stepIdx];
+      if (s) drawConduits(s);
+    });
+    ro.observe(el.stageCanvas);
+  } else {
+    window.addEventListener("resize", () => {
+      const s = currentSteps()[state.stepIdx];
+      if (s) drawConduits(s);
+    });
+  }
+
+  // Init
+  setMode("secure");
+})();
+</script>
+</body>
+</html>
