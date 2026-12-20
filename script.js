@@ -653,6 +653,7 @@
     writeups: 'gal.html',
     mcp: 'mcp-transport-simulation.html',
     bsftpdf: 'mcp-bsft-architecture-brief.pdf',
+    old: 'https://cyberdemon121.github.io/portfolio/',
     resume: 'resume.pdf',
   };
 
@@ -665,7 +666,7 @@
     switch (cmd) {
       case 'help':
         appendCliLine('Commands: whoami | skills | certs | projects | speaking | contact | open <tool> | clear | exit');
-        appendCliLine('Tools for open: owasp, red, blue, cybpher, ctf, mcp, bsftpdf, slides, tracker, writeups, resume');
+        appendCliLine('Tools for open: owasp, red, blue, cybpher, ctf, mcp, bsftpdf, old, slides, tracker, writeups, resume');
         break;
       case 'whoami':
         appendCliLine('Balaji G (@CYBERDEMON121) — Red Team & Purple Team Specialist | Coimbatore, India');
@@ -703,7 +704,7 @@
           appendCliLine(`Opening ${cliTargets[arg]}...`, 'ok');
           window.location.href = cliTargets[arg];
         } else {
-          appendCliLine('Usage: open <owasp|red|blue|cybpher|ctf|mcp|bsftpdf|slides|tracker|writeups|resume>');
+          appendCliLine('Usage: open <owasp|red|blue|cybpher|ctf|mcp|bsftpdf|old|slides|tracker|writeups|resume>');
         }
         break;
       case 'clear':
